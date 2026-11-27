@@ -1,0 +1,795 @@
+/* Плавная прокрутка по якорным ссылкам из шапки */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Подключение шрифта Montserrat */
+@import url('https://bunny.net');
+
+:root {
+    --bs-body-font-family: 'Montserrat', sans-serif !important;
+}
+
+* {
+    font-family: 'Montserrat', sans-serif !important;
+}
+
+/* Общий светло-голубой фон страницы */
+body, body.bg-light {
+    background-color: #f4f7fb !important;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1240px !important;
+}
+
+input.form-control, select.form-select, textarea.form-control {
+    background-color: #ffffff !important;
+}
+
+/* Шапка сайта в стиле референса */
+.navbar.bg-primary {
+    background-color: #ffffff !important;
+    border-bottom: 1.5px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    padding: 14px 0;
+}
+
+.navbar.bg-primary .navbar-brand {
+    color: #407dd8 !important;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.3px;
+}
+
+.navbar.bg-primary .nav-link {
+    color: #334155 !important;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 6px 14px !important;
+    margin-right: 4px;
+    transition: all 0.2s ease;
+}
+
+.navbar.bg-primary .nav-link:hover,
+.navbar.bg-primary .nav-link.active {
+    background-color: #eef4fc;
+    color: #407dd8 !important;
+}
+
+.navbar.bg-primary .text-white {
+    color: #334155 !important;
+}
+
+.navbar.bg-primary .btn-outline-light {
+    color: #1e293b !important;
+    border: 1.5px solid #334155 !important;
+    background-color: #ffffff;
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 6px 16px;
+}
+
+.navbar.bg-primary .btn-outline-light:hover {
+    background-color: #eef4fc !important;
+    border-color: #407dd8 !important;
+    color: #407dd8 !important;
+}
+
+/* Стандартные карточки с тёмно-серыми рамками */
+.card {
+    background-color: #ffffff;
+    border: 1.5px solid #334155 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}
+
+.card-header {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    border-top-left-radius: 10px !important;
+    border-top-right-radius: 10px !important;
+    padding: 14px 20px;
+    color: #0f172a;
+    font-weight: 600;
+}
+
+.card-header.bg-primary {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-bottom: 1.5px solid #334155 !important;
+}
+
+.card-header.bg-primary h4 {
+    color: #407dd8 !important;
+    font-weight: 700;
+}
+
+.card-header.bg-primary small {
+    color: #64748b !important;
+}
+
+/* Фирменный синий цвет #407dd8 */
+a {
+    color: #407dd8;
+}
+
+.btn-primary {
+    background-color: #407dd8 !important;
+    border-color: #407dd8 !important;
+    border-radius: 8px !important;
+    font-weight: 500;
+}
+
+.btn-primary:hover {
+    background-color: #3268ba !important;
+    border-color: #3268ba !important;
+}
+
+.btn-outline-primary {
+    color: #407dd8 !important;
+    border: 1.5px solid #407dd8 !important;
+    border-radius: 8px !important;
+}
+
+.btn-outline-primary:hover {
+    background-color: #eef4fc !important;
+    color: #3268ba !important;
+}
+
+.btn-secondary, .btn-outline-secondary, .btn-outline-danger {
+    border-radius: 8px !important;
+}
+
+/* Поля ввода */
+.form-control, .form-select {
+    border: 1.5px solid #94a3b8 !important;
+    border-radius: 8px !important;
+    padding: 8px 12px;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #407dd8 !important;
+    box-shadow: 0 0 0 3px rgba(64, 125, 216, 0.18) !important;
+}
+
+/* Таблицы */
+.table {
+    border-color: #cbd5e1 !important;
+}
+
+.table thead th {
+    background-color: #f8fafc !important;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 1px solid #cbd5e1 !important;
+    white-space: nowrap;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.table td:nth-child(2),
+.table td:nth-child(3) {
+    white-space: nowrap;
+}
+
+/* Бейджи статусов */
+.badge {
+    border-radius: 20px !important;
+    padding: 5px 12px !important;
+    font-weight: 500 !important;
+    font-size: 0.78rem !important;
+}
+
+.badge.bg-primary {
+    background-color: #eef4fc !important;
+    color: #407dd8 !important;
+    border: 1px solid #407dd8;
+}
+
+.badge.bg-warning {
+    background-color: #fef3c7 !important;
+    color: #b45309 !important;
+    border: 1px solid #f59e0b;
+}
+
+.badge.bg-success {
+    background-color: #dcfce7 !important;
+    color: #15803d !important;
+    border: 1px solid #22c55e;
+}
+
+.badge.bg-secondary {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+    border: 1px solid #94a3b8;
+}
+
+/* === ЭЛЕМЕНТЫ ГЛАВНОЙ СТРАНИЦЫ В СТИЛЕ РЕФЕРЕНСА === */
+
+/* Белая плашка навигации/преимуществ как блок фильтров на скриншоте */
+.ref-filter-bar {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 22px;
+}
+
+.ref-pill {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #64748b;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    margin-right: 8px;
+}
+
+.ref-pill.active {
+    background-color: #ffffff;
+    color: #407dd8;
+    border-color: #bfdbfe;
+    font-weight: 600;
+}
+
+/* Голубой горизонтальный CTA-баннер с кнопкой справа (как «Не нашли нужную инструкцию?») */
+/* Голубой горизонтальный CTA-баннер с кнопкой справа */
+.ref-cta-banner {
+    background-color: #eaf2fd !important;
+    border: 1.5px solid #407dd8 !important;
+    border-radius: 12px !important;
+    padding: 22px 28px;
+}
+
+.ref-cta-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #407dd8;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.ref-cta-tag:hover {
+    color: #3268ba !important;
+    transform: translateX(3px);
+}
+
+
+/* Плавное появление карточек тарифов снизу по очереди */
+@keyframes slideUpTariff {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.ref-tariff-card {
+    opacity: 0;
+    animation: slideUpTariff 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    background-color: #ffffff;
+    border: 1.5px solid #334155 !important;
+    border-radius: 12px !important;
+    padding: 28px;
+    min-height: 360px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ref-tariff-card:hover {
+    border-color: #407dd8 !important;
+    box-shadow: 4px 4px 0 #407dd8 !important;
+}
+
+.tariff-delay-1 { animation-delay: 0.1s; }
+.tariff-delay-2 { animation-delay: 0.28s; }
+.tariff-delay-3 { animation-delay: 0.46s; }
+
+.ref-card-num {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #407dd8;
+    margin-bottom: 12px;
+}
+
+/* Футер-карточка в стиле референса с синей нижней тенью */
+.ref-footer-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items-center;
+    gap: 6px;
+}
+
+.ref-footer-label::before {
+    content: "•";
+    color: #407dd8;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.ref-footer-card {
+    background-color: #ffffff;
+    border: 1.5px solid #334155;
+    border-radius: 12px;
+    padding: 26px 32px;
+    box-shadow: 0 4px 0 #407dd8;
+}
+
+.ref-footer-col-border {
+    border-left: 1px solid #e2e8f0;
+}
+
+@media (max-width: 767px) {
+    .ref-footer-col-border {
+        border-left: none;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 16px;
+        margin-top: 16px;
+    }
+}
+
+.ref-footer-title {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 3px;
+}
+
+.ref-footer-val {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #1e293b;
+    margin-bottom: 14px;
+}
+
+.ref-footer-val:last-child {
+    margin-bottom: 0;
+}
+
+/* Первый экран ровно во весь десктопный монитор, чтобы нижние секции не выглядывали */
+@media (min-width: 992px) {
+    .hero-viewport {
+        min-height: calc(100vh - 72px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding-bottom: 36px;
+    }
+}
+/* Полноэкранное разделение секций (как на референсе) */
+/* Чёткое разделение секций с фиксированными отступами (без пустых зон при масштабе < 100%) */
+.screen-section {
+    border-bottom: 1.5px solid #cbd5e1;
+    padding-top: 72px;
+    padding-bottom: 72px;
+}
+
+.screen-section-hero {
+    padding-top: 32px;
+    padding-bottom: 80px;
+}
+
+.screen-section-full {
+    padding-top: 84px;
+    padding-bottom: 84px;
+}
+
+/* Акцентный синий курсив в заголовках (как на референсе) */
+.heading-accent {
+    color: #407dd8;
+    font-style: italic;
+}
+
+/* Горизонтальная дорожная карта этапов со стрелками */
+.stage-flow-bar {
+    background-color: #ffffff;
+    border: 1.5px solid #334155;
+    border-radius: 12px;
+    padding: 16px 24px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #1e293b;
+}
+
+.stage-flow-arrow {
+    color: #407dd8;
+    font-weight: 700;
+    margin: 0 10px;
+}
+
+/* Аккордеон «Часто задаваемые вопросы» в стиле референса */
+/* Аккордеон «Часто задаваемые вопросы» в мягком голубом стиле баннера с плавным раскрытием */
+/* Аккордеон «Часто задаваемые вопросы» в мягком голубом стиле баннера с плавным раскрытием */
+.faq-item {
+    background-color: #eaf2fd !important;
+    border: 1.5px solid #407dd8 !important;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.faq-item:hover {
+    background-color: #dfecfc !important;
+}
+
+.faq-item.open {
+    box-shadow: 4px 4px 0 #407dd8;
+}
+
+.faq-question {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
+    gap: 16px;
+}
+
+.faq-num {
+    font-weight: 700;
+    color: #407dd8;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.faq-title-text {
+    font-weight: 600;
+    color: #0f172a;
+    font-size: 1.02rem;
+    flex-grow: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 767px) {
+    .faq-title-text {
+        white-space: normal;
+    }
+}
+
+.faq-arrow {
+    color: #407dd8;
+    font-weight: 700;
+    font-size: 1.1rem;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    flex-shrink: 0;
+}
+
+.faq-item.open .faq-arrow {
+    transform: rotate(180deg);
+}
+
+/* Плавная анимация раскрытия ответа */
+.faq-answer {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    padding: 0 24px 0 58px;
+    color: #334155;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    border-top: 1px solid transparent;
+    transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.3s ease,
+                padding 0.35s ease,
+                border-color 0.3s ease;
+}
+
+.faq-item.open .faq-answer {
+    max-height: 240px;
+    opacity: 1;
+    padding: 14px 24px 20px 58px;
+    border-top-color: #bfdbfe;
+}
+
+/* Полноэкранный подвал (Третий экран) */
+@media (min-width: 992px) {
+    .screen-section-footer {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding-top: 72px;
+        padding-bottom: 48px;
+    }
+}
+
+/* Эффект наведения на карточки этапов подключения (как у карточек тарифов) */
+#how-it-works .card {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#how-it-works .card:hover {
+    border-color: #407dd8 !important;
+    box-shadow: 4px 4px 0 #407dd8 !important;
+}
+
+/* Плавное поочерёдное появление всех блоков снизу при прокрутке (как у тарифов) */
+.scroll-reveal {
+    opacity: 0;
+    transform: translateY(35px);
+}
+
+.scroll-reveal.is-visible {
+    animation: slideUpTariff 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Плавная анимация пунктов в дорожной карте этапов при наведении */
+.stage-flow-item {
+    display: inline-block;
+    transition: transform 0.2s ease, color 0.2s ease;
+    cursor: default;
+}
+
+.stage-flow-item:hover {
+    transform: translateY(-2px);
+    color: #407dd8;
+}
+
+.stage-flow-link {
+    display: inline-block;
+    color: #407dd8 !important;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.stage-flow-link:hover {
+    transform: translateY(-2px);
+    color: #3268ba !important;
+}
+
+/* === ЕДИНЫЙ СТИЛЬ ДЛЯ ВСЕХ ОСТАЛЬНЫХ СТРАНИЦ САЙТА === */
+
+/* Карточки на внутренних страницах (как блоки на главной) */
+.container .card {
+    background-color: #ffffff;
+    border: 1.5px solid #334155 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    animation: slideUpTariff 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.container .card:hover {
+    border-color: #407dd8 !important;
+    box-shadow: 4px 4px 0 #407dd8 !important;
+}
+
+/* Шапки карточек */
+.container .card-header {
+    background-color: #eaf2fd !important;
+    border-bottom: 1.5px solid #407dd8 !important;
+    border-top-left-radius: 10px !important;
+    border-top-right-radius: 10px !important;
+    padding: 16px 24px;
+    color: #0f172a !important;
+    font-weight: 700;
+}
+
+.container .card-header.bg-primary {
+    background-color: #eaf2fd !important;
+    color: #0f172a !important;
+}
+
+.container .card-header.bg-primary h4,
+.container .card-header.bg-primary h5 {
+    color: #407dd8 !important;
+    font-weight: 700;
+}
+
+.container .card-header.bg-primary small {
+    color: #475569 !important;
+}
+
+/* Аккуратные таблицы внутри карточек */
+.container .table {
+    margin-bottom: 0;
+}
+
+.container .table thead th {
+    background-color: #f8fafc !important;
+    color: #407dd8 !important;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1.5px solid #cbd5e1 !important;
+    padding: 14px 16px;
+}
+
+.container .table tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+.container .table tbody tr:hover {
+    background-color: #f4f7fb !important;
+}
+
+.container .table td {
+    padding: 14px 16px;
+    border-color: #e2e8f0 !important;
+}
+
+/* Поля форм и кнопки в едином стиле */
+.container .form-label {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: #1e293b;
+}
+
+.container .form-control,
+.container .form-select {
+    border: 1.5px solid #94a3b8 !important;
+    border-radius: 10px !important;
+    padding: 10px 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.container .form-control:focus,
+.container .form-select:focus {
+    border-color: #407dd8 !important;
+    box-shadow: 0 0 0 3px rgba(64, 125, 216, 0.18) !important;
+}
+
+.container .btn {
+    border-radius: 10px !important;
+    font-weight: 600;
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+
+.container .btn-sm {
+    padding-top: 5px;
+    padding-bottom: 5px;
+    border-radius: 8px !important;
+}
+/* Плавное выезжание полей редактирования контактов в профиле */
+.contact-edit-collapse {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-top: 0;
+    transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.25s ease,
+                margin-top 0.3s ease;
+}
+
+.contact-edit-collapse.open {
+    max-height: 160px;
+    opacity: 1;
+    margin-top: 10px;
+}
+
+/* Плавное выезжание полей редактирования контактов в профиле */
+.contact-edit-collapse {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-top: 0;
+    transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.25s ease,
+                margin-top 0.3s ease;
+}
+
+.contact-edit-collapse.open {
+    max-height: 160px;
+    opacity: 1;
+    margin-top: 10px;
+}
+
+/* Единый голубой контейнер для кнопки и поля ввода контактов */
+.contact-box {
+    background-color: #ffffff;
+    border: 1.5px solid #407dd8;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.contact-box:hover,
+.contact-box.open {
+    background-color: #eaf2fd;
+}
+
+.contact-box.open {
+    box-shadow: 3px 3px 0 #407dd8;
+}
+
+.contact-box-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #407dd8;
+    font-weight: 600;
+    padding: 11px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    text-align: left;
+}
+
+.contact-edit-collapse {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    padding: 0 14px;
+    border-top: 1px solid transparent;
+    transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.25s ease,
+                padding 0.3s ease,
+                border-color 0.3s ease;
+}
+
+.contact-box.open .contact-edit-collapse {
+    max-height: 110px;
+    opacity: 1;
+    padding: 12px 14px 14px 14px;
+    border-top-color: #bfdbfe;
+}
+
+/* Белый фон с синей рамкой и синим текстом для всех синих капсул на сайте */
+.badge.bg-primary {
+    background-color: #ffffff !important;
+    border: 1.5px solid #407dd8 !important;
+    color: #407dd8 !important;
+}
+
+/* Плавная реакция на наведение для всех капсул (.badge) на сайте */
+.badge {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    cursor: default;
+}
+
+.badge:hover {
+    transform: translateY(-2px);
+    box-shadow: 2px 2px 0 #407dd8 !important;
+}
+
+.badge.bg-primary:hover {
+    background-color: #eaf2fd !important;
+}
+
+/* Отдельный класс для синей капсулы с белым текстом и заметным белым обрамлением */
+/* Синяя капсула с белым эффектом тени при наведении */
+.badge-accent {
+    background-color: #407dd8 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #407dd8 !important;
+    font-weight: 600;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    cursor: default;
+}
+
+.badge-accent:hover {
+    background-color: #3268ba !important;
+    transform: translateY(-2px);
+    box-shadow: 2px 2px #ffffff, 0.5px 0.5px 0 #407dd8 !important;
+}
