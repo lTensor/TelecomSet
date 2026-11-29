@@ -54,7 +54,8 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
         </div>
 
         <!-- 2. Расширенная по горизонтали на 30px информационная панель преимуществ -->
-        <div class="ref-filter-bar mb-4" style="margin-left: -30px; margin-right: -30px;">
+                <!-- 2. Информационная панель преимуществ -->
+        <div class="ref-filter-bar mb-4">
             <div class="row align-items-center g-3">
                 <div class="col-lg-10">
                     <div class="d-flex flex-wrap align-items-center gap-4">
