@@ -13,7 +13,7 @@ $role_names = [
 ];
 $role_label = $role_names[$role] ?? 'Сотрудник';
 ?>
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
     <div class="container">
         <a class="navbar-brand fw-bold" href="<?= ($is_logged_in && $role !== 'client') ? 'index.php' : 'client_portal.php' ?>">
             ТелекомСеть | Онлайн-сервис
@@ -33,14 +33,8 @@ $role_label = $role_names[$role] ?? 'Сотрудник';
                     <li class="nav-item">
                         <a class="nav-link <?= $current_page === 'clients.php' ? 'active' : '' ?>" href="clients.php">Клиенты</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $current_page === 'tariffs.php' ? 'active' : '' ?>" href="tariffs.php">Тарифы</a>
-                    </li>
                 <?php else: ?>
                     <!-- Якорные ссылки для гостей и клиентов на разделы главной страницы -->
-                    <li class="nav-item">
-                        <a class="nav-link" href="client_portal.php#tariffs">Тарифы</a>
-                    </li>
                     <li class="nav-item">
                         <a class="nav-link" href="client_portal.php#how-it-works">Как проходит подключение</a>
                     </li>
@@ -53,17 +47,19 @@ $role_label = $role_names[$role] ?? 'Сотрудник';
             <div class="d-flex align-items-center">
                 <?php if (!$is_logged_in): ?>
                     <a href="login.php" class="btn btn-outline-light btn-sm px-3">Войти / Регистрация</a>
-                <?php elseif ($role === 'client'): ?>
+                                <?php elseif ($role === 'client'): ?>
                     <a href="client_requests.php" class="me-3 text-decoration-none" title="Перейти в профиль и мои заявки" 
                        style="color: #407dd8; font-size: 22px; font-weight: 600;">
                         <?= htmlspecialchars($_SESSION['fio'] ?? 'Пользователь') ?>
                     </a>
-                    <a href="logout.php" class="btn btn-outline-light btn-sm">Выход</a>
+                    <a href="logout.php" class="btn btn-logout-blue btn-sm px-3" 
+                       onclick="return confirm('Вы действительно хотите выйти из аккаунта?');">Выход</a>
                 <?php else: ?>
                     <span class="me-3" style="color: #407dd8; font-size: 22px; font-weight: 600;">
                         <?= htmlspecialchars($_SESSION['fio'] ?? 'Пользователь') ?> (<?= $role_label ?>)
                     </span>
-                    <a href="logout.php" class="btn btn-outline-light btn-sm">Выход</a>
+                    <a href="logout.php" class="btn btn-logout-blue btn-sm px-3" 
+                       onclick="return confirm('Вы действительно хотите выйти из аккаунта?');">Выход</a>
                 <?php endif; ?>
             </div>
         </div>

@@ -29,9 +29,9 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
         <!-- 1. Открытый Hero-блок и голубая плашка компании справа -->
         <div class="row align-items-center py-3 mb-3">
             <div class="col-lg-8">
-                <h1 class="fw-bold mb-3" style="font-size: 2.35rem; color: #0f172a; letter-spacing: -0.5px;">
-                    «ТелекомСеть» — <span class="heading-accent">интернет-провайдер</span> нового поколения.
-                </h1>
+            <h1 class="fw-bold mb-3" style="color: #000000; font-size: clamp(1.5rem, 2.6vw, 2.15rem); line-height: 1.2; white-space: nowrap;">
+                <span style="color: #407dd8;">ТелекомСеть</span> — интернет нового поколения
+            </h1>
                 <p class="mb-0" style="color: #475569; font-size: 1.05rem; line-height: 1.65; margin-left: 20px;">
                     Мы объединили надёжность проверенных технологий и свежесть современного подхода. 
                     Как и крупнейшие игроки рынка, мы строим собственную высокоскоростную инфраструктуру 
@@ -250,8 +250,9 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
                     Часто задаваемые <span class="heading-accent">вопросы</span>
                 </h2>
             </div>
-            <a href="client_order.php" class="small fw-semibold text-decoration-none mt-2 mt-md-0" style="color: #407dd8;">
-                Не нашли свой вопрос? Оставить заявку ↘
+            <a href="client_order.php" class="faq-ask-link">
+                <span>Не нашли свой вопрос? Оставить заявку</span>
+                <span class="faq-arrow">↘</span>
             </a>
         </div>
 

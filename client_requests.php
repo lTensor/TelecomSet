@@ -2,6 +2,22 @@
 session_start();
 require 'db.php';
 
+// Обработка отмены (удаления) заявки клиентом (только со статусом «Новая»)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_request_id'])) {
+    $cancel_id = (int)$_POST['cancel_request_id'];
+    $client_id = (int)$_SESSION['id_employee']; // ID текущего авторизованного клиента
+
+    // Удаляем только если заявка принадлежит текущему клиенту и ещё в статусе 'Новая' (или id_status = 1)
+    $stmt_del = $pdo->prepare("DELETE FROM requests WHERE id_request = ? AND id_client = ? AND status = 'Новая'");
+    $stmt_del->execute([$cancel_id, $client_id]);
+
+    if ($stmt_del->rowCount() > 0) {
+        $_SESSION['flash_canceled'] = true;
+        header("Location: client_requests.php");
+        exit;
+    }
+}
+
 if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') !== 'client') {
     header('Location: login.php');
     exit;
@@ -153,7 +169,23 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                     <h5 class="mb-0" style="color: #407dd8;">Мои заявки на подключение</h5>
                     <span class="badge bg-primary">Всего заявок: <?= count($requests) ?></span>
                 </div>
-                <div class="card-body p-4 d-flex flex-column justify-content-center flex-grow-1">
+                                <div class="card-body p-4 d-flex flex-column justify-content-center flex-grow-1">
+                    <?php if (!empty($_SESSION['flash_canceled'])): ?>
+                    <?php unset($_SESSION['flash_canceled']); ?>
+                    <div id="cancel-alert" class="alert alert-success rounded-3 mb-3 py-2 small" style="transition: opacity 0.4s ease;">
+                        Заявка успешно отменена и удалена из списка.
+                    </div>
+                    <script>
+                        setTimeout(() => {
+                            const alertBox = document.getElementById('cancel-alert');
+                            if (alertBox) {
+                                alertBox.style.opacity = '0';
+                                setTimeout(() => alertBox.remove(), 400);
+                            }
+                        }, 3000);
+                    </script>
+                <?php endif; ?>
+
                     <?php if (empty($requests)): ?>
                         <div class="text-center py-4">
                             <h5 class="fw-bold mb-2" style="color: #0f172a;">У вас пока нет активных заявок</h5>
@@ -172,6 +204,7 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                                         <th>Желаемая дата</th>
                                         <th>Статус</th>
                                         <th>Комментарий</th>
+                                        <th class="text-end">Действие</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -191,6 +224,18 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                                             <td><?= date('d.m.Y', strtotime($req['desired_date'])) ?></td>
                                             <td><span class="badge <?= $badge ?>"><?= htmlspecialchars($req['status']) ?></span></td>
                                             <td class="small text-muted"><?= htmlspecialchars($req['comment'] ?: '—') ?></td>
+                                            <td class="text-end">
+                                                <?php if ($req['status'] === 'Новая'): ?>
+                                                    <form method="POST" class="d-inline" onsubmit="return confirm('Отменить и удалить заявку #<?= (int)$req['id_request'] ?>?');">
+                                                        <input type="hidden" name="cancel_request_id" value="<?= (int)$req['id_request'] ?>">
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-3">
+                                                            Отменить
+                                                        </button>
+                                                    </form>
+                                                <?php else: ?>
+                                                    <span class="text-muted small">—</span>
+                                                <?php endif; ?>
+                                            </td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
@@ -198,7 +243,6 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                         </div>
                     <?php endif; ?>
                 </div>
-            </div>
 
                        <!-- Блок 2: Стилизованная памятка по статусам подключения -->
             <div class="card">
