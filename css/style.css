@@ -989,3 +989,23 @@ textarea.form-control {
 .cal-day.empty {
     cursor: default;
 }
+
+/* Карточка входа/регистрации без синей тени при наведении */
+.container .card.auth-card:hover {
+    border-color: #334155 !important;
+    box-shadow: none !important;
+}
+
+/* Плавный эффект наведения на ссылки в окне авторизации */
+.auth-link {
+    display: inline-block;
+    color: #407dd8 !important;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.auth-link:hover {
+    color: #2558a8 !important;
+    transform: translateY(-1px);
+}

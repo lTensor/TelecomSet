@@ -10,15 +10,14 @@ if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') !== 'client') 
 $user_id = (int)$_SESSION['id_employee'];
 $profile_msg = '';
 
-$stmt = $pdo->prepare("SELECT * FROM employees WHERE id_employee = ?");
+$stmt = $pdo->prepare("SELECT id_employee, fio, login, phone, email FROM employees WHERE id_employee = ? LIMIT 1");
 $stmt->execute([$user_id]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-$stmt = $pdo->prepare("SELECT * FROM clients WHERE fio = ? LIMIT 1");
-$stmt->execute([$_SESSION['fio']]);
+$stmt = $pdo->prepare("SELECT * FROM clients WHERE id_user = ? LIMIT 1");
+$stmt->execute([$user_id]);
 $client_record = $stmt->fetch(PDO::FETCH_ASSOC);
 
-// Обработка отмены (удаления) заявки клиентом (только со статусом «Новая»)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_request_id']) && $client_record) {
     $cancel_id = (int)$_POST['cancel_request_id'];
     $client_id = (int)$client_record['id_client'];
@@ -28,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_request_id']) 
 
     if ($stmt_del->rowCount() > 0) {
         $_SESSION['flash_canceled'] = true;
-        header("Location: client_requests.php");
+        header('Location: client_requests.php');
         exit;
     }
 }
@@ -39,6 +38,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
 
     $stmt = $pdo->prepare("UPDATE employees SET phone = ?, email = ? WHERE id_employee = ?");
     $stmt->execute([$phone !== '' ? $phone : null, $email !== '' ? $email : null, $user_id]);
+
+    if ($client_record) {
+        $stmt_c = $pdo->prepare("UPDATE clients SET phone = ?, email = ? WHERE id_client = ?");
+        $stmt_c->execute([$phone !== '' ? $phone : '', $email !== '' ? $email : '', $client_record['id_client']]);
+    }
+
     $profile_msg = 'Контактные данные успешно сохранены!';
 }
 
@@ -52,13 +57,14 @@ if ($client_record) {
         ORDER BY r.id_request DESC
     ");
     $stmt->execute([$client_record['id_client']]);
-    $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
+       $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 $display_phone = $user['phone'] ?? ($client_record['phone'] ?? '');
 $display_email = $user['email'] ?? ($client_record['email'] ?? '');
 $display_address = $client_record['address'] ?? 'Указывается при оформлении заявки';
 ?>
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -279,7 +285,7 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                                     <span class="badge rounded-pill px-3 py-1" style="background-color: #ffffff; border: 1.5px solid #407dd8; color: #407dd8;">Подключено</span>
                                     <span class="fw-bold small" style="color: #407dd8;">03</span>
                                 </div>
-                                <div class="small text-muted" style="line-height: 1.55;">
+                                                                <div class="small text-muted" style="line-height: 1.55;">
                                     Интернет успешно запущен в вашей квартире, скорость проверена специалистом.
                                 </div>
                             </div>
@@ -287,6 +293,10 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
 <script>
 function toggleContactEdit(boxId) {
     const box = document.getElementById(boxId);
@@ -298,3 +308,4 @@ function toggleContactEdit(boxId) {
 }
 </script>
 </body>
+</html>
