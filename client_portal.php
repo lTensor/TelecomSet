@@ -323,8 +323,9 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
             <div class="col-lg-8">
                 <h6 class="fw-semibold mb-2" style="color: #407dd8;">Служба заботы и подключение</h6>
                 <h2 class="fw-bold mb-2" style="font-size: 2.25rem; color: #0f172a; letter-spacing: -0.4px;">
-                    Всегда на связи — <span class="heading-accent">подключим ваш дом</span> за 1 день
+                    <span class="heading-accent">Всегда на связи</span> — подключим ваш дом за 1 день
                 </h2>
+
                 <p class="text-muted mb-0" style="max-width: 680px; font-size: 1.02rem; line-height: 1.6;">
                     Оставьте заявку онлайн в любое время суток или свяжитесь с нашими специалистами — поможем подобрать оптимальный тариф и ответим на технические вопросы.
                 </p>

@@ -332,7 +332,6 @@ a {
     text-transform: uppercase;
     margin-bottom: 10px;
     display: flex;
-    align-items-center;
     gap: 6px;
 }
 
@@ -412,10 +411,10 @@ a {
     padding-bottom: 84px;
 }
 
-/* Акцентный синий курсив в заголовках (как на референсе) */
+/* Акцентный синий цвет в заголовках без курсива */
 .heading-accent {
     color: #407dd8;
-    font-style: italic;
+    font-style: normal;
 }
 
 /* Горизонтальная дорожная карта этапов со стрелками */
@@ -862,4 +861,181 @@ a {
     background-color: #3268ba !important;
     border-color: #3268ba !important;
     color: #ffffff !important;
+}
+
+/* Плавный эффект наведения для всех ссылок в третьем экране (футере) */
+#contacts a:not(.btn) {
+    display: inline-block;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+#contacts a:not(.btn):hover {
+    color: #2558a8 !important;
+    transform: translateY(-2px);
+}
+
+/* Подсветка нижних серых ссылок в самом низу страницы */
+#contacts .text-muted a:hover,
+#contacts a.text-muted:hover {
+    color: #407dd8 !important;
+    transform: translateY(-2px);
+}
+
+/* Единый левый отступ 20px для вводных абзацев под заголовками разделов */
+.screen-section h1 + p,
+.screen-section h2 + p,
+.screen-section-footer h2 + p {
+    margin-left: 20px !important;
+}
+
+/* === ЛОКАЛЬНЫЙ КАСТОМНЫЙ СЕЛЕКТ ТАРИФОВ И КАЛЕНДАРЬ === */
+.custom-picker-wrapper {
+    position: relative;
+    user-select: none;
+}
+
+.custom-picker-trigger {
+    cursor: pointer;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    background-color: #ffffff !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-picker-wrapper.open .custom-picker-trigger,
+.custom-picker-trigger:hover {
+    border-color: #407dd8 !important;
+    box-shadow: 0 0 0 3px rgba(64, 125, 216, 0.12);
+}
+
+.custom-picker-trigger.is-invalid-picker {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15);
+}
+
+.custom-picker-trigger .picker-arrow {
+    color: #407dd8;
+    font-weight: 700;
+    transition: transform 0.25s ease;
+}
+
+.custom-picker-wrapper.open .picker-arrow {
+    transform: rotate(180deg);
+}
+
+.custom-picker-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 1.5px solid #334155;
+    border-radius: 12px;
+    box-shadow: 4px 4px 0 #407dd8;
+    z-index: 1050;
+    overflow: hidden;
+    display: none;
+}
+
+.custom-picker-wrapper.open .custom-picker-dropdown {
+    display: block;
+}
+
+/* Пункты выпадающего списка тарифов */
+.custom-select-option {
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background-color 0.15s ease;
+}
+
+.custom-select-option:last-child {
+    border-bottom: none;
+}
+
+.custom-select-option:hover {
+    background-color: #eaf2fd;
+}
+
+.custom-select-option.selected {
+    background-color: #dfecfc;
+}
+
+/* Локальный фирменный календарь */
+.custom-calendar-dropdown {
+    width: 310px;
+    max-width: 100%;
+    padding: 14px;
+}
+
+.cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.cal-nav-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cal-nav-btn:hover {
+    background: #407dd8;
+    border-color: #407dd8;
+    color: #ffffff;
+}
+
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+}
+
+.cal-weekday {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+    padding-bottom: 4px;
+}
+
+.cal-day {
+    padding: 6px 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cal-day:hover:not(.disabled):not(.empty) {
+    background-color: #eaf2fd;
+    color: #407dd8;
+}
+
+.cal-day.selected {
+    background-color: #407dd8 !important;
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+.cal-day.disabled {
+    color: #cbd5e1;
+    cursor: not-allowed;
+}
+
+.cal-day.empty {
+    cursor: default;
 }

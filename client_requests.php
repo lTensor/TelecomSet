@@ -2,12 +2,27 @@
 session_start();
 require 'db.php';
 
-// Обработка отмены (удаления) заявки клиентом (только со статусом «Новая»)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_request_id'])) {
-    $cancel_id = (int)$_POST['cancel_request_id'];
-    $client_id = (int)$_SESSION['id_employee']; // ID текущего авторизованного клиента
+if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') !== 'client') {
+    header('Location: login.php');
+    exit;
+}
 
-    // Удаляем только если заявка принадлежит текущему клиенту и ещё в статусе 'Новая' (или id_status = 1)
+$user_id = (int)$_SESSION['id_employee'];
+$profile_msg = '';
+
+$stmt = $pdo->prepare("SELECT * FROM employees WHERE id_employee = ?");
+$stmt->execute([$user_id]);
+$user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+$stmt = $pdo->prepare("SELECT * FROM clients WHERE fio = ? LIMIT 1");
+$stmt->execute([$_SESSION['fio']]);
+$client_record = $stmt->fetch(PDO::FETCH_ASSOC);
+
+// Обработка отмены (удаления) заявки клиентом (только со статусом «Новая»)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_request_id']) && $client_record) {
+    $cancel_id = (int)$_POST['cancel_request_id'];
+    $client_id = (int)$client_record['id_client'];
+
     $stmt_del = $pdo->prepare("DELETE FROM requests WHERE id_request = ? AND id_client = ? AND status = 'Новая'");
     $stmt_del->execute([$cancel_id, $client_id]);
 
@@ -18,14 +33,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_request_id']))
     }
 }
 
-if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') !== 'client') {
-    header('Location: login.php');
-    exit;
-}
-
-$user_id = (int)$_SESSION['id_employee'];
-$profile_msg = '';
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_contacts') {
     $phone = trim($_POST['phone'] ?? '');
     $email = trim($_POST['email'] ?? '');
@@ -34,14 +41,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
     $stmt->execute([$phone !== '' ? $phone : null, $email !== '' ? $email : null, $user_id]);
     $profile_msg = 'Контактные данные успешно сохранены!';
 }
-
-$stmt = $pdo->prepare("SELECT * FROM employees WHERE id_employee = ?");
-$stmt->execute([$user_id]);
-$user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-$stmt = $pdo->prepare("SELECT * FROM clients WHERE fio = ? LIMIT 1");
-$stmt->execute([$_SESSION['fio']]);
-$client_record = $stmt->fetch(PDO::FETCH_ASSOC);
 
 $requests = [];
 if ($client_record) {
