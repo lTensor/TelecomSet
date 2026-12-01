@@ -26,8 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $desired_date = trim($_POST['desired_date'] ?? '');
     $comment = trim($_POST['comment'] ?? '');
 
-    if ($id_tariff === 0 || $address === '' || $phone === '' || $desired_date === '') {
+    if ($id_tariff === 0 || $address === '' || $phone === '' || $email === '' || $desired_date === '') {
         $error = 'Пожалуйста, заполните все обязательные поля.';
+
     } else {
         if ($client_info) {
             $id_client = $client_info['id_client'];
@@ -109,11 +110,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <div class="custom-select-option <?= $selected_tariff == $st['id_tariff'] ? 'selected' : '' ?>"
                                              data-value="<?= (int)$st['id_tariff'] ?>"
                                              data-label="<?= $label ?>">
-                                            <div>
-                                                <div class="fw-semibold text-dark"><?= htmlspecialchars($st['title']) ?></div>
-                                                <div class="small text-muted"><?= $st['speed'] ?> Мбит/с</div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="fw-semibold text-dark"><?= htmlspecialchars($st['title']) ?></span>
+                                                <span class="small text-muted">• <?= $st['speed'] ?> Мбит/с</span>
                                             </div>
-                                            <span class="badge bg-primary rounded-pill px-3 py-2"><?= number_format($st['price'], 0, '', ' ') ?> ₽/мес</span>
+                                            <span class="badge bg-primary rounded-pill"><?= number_format($st['price'], 0, '', ' ') ?> ₽/мес</span>
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
@@ -134,10 +135,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                    value="<?= htmlspecialchars($_POST['phone'] ?? '') ?>" required>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">E-mail (необязательно)</label>
+                        <div class="mb-2">
+                            <label class="form-label">E-mail *</label>
                             <input type="email" name="email" class="form-control" 
-                                   value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
+                                   placeholder="name@example.ru"
+                                   value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" required>
                         </div>
 
                         <?php $init_date = $_POST['desired_date'] ?? date('Y-m-d', strtotime('+1 day')); ?>

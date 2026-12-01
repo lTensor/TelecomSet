@@ -1,22 +1,36 @@
-/* Плавная прокрутка по якорным ссылкам из шапки */
+/* ==========================================================================
+   1. ПОДКЛЮЧЕНИЕ ЛОКАЛЬНОГО ШРИФТА COMFORTAA ДЛЯ АБЗАЦЕВ И БАЗОВЫЕ НАСТРОЙКИ
+   ========================================================================== */
+@font-face {
+    font-family: 'Comfortaa';
+    src: url('../fonts/Comfortaa[wght].ttf') format('truetype');
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Основной интерфейс возвращаем в системный шрифт Bootstrap */
+:root {
+    --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+    font-family: var(--bs-body-font-family);
+}
+
+/* Шрифт Comfortaa применяется только к абзацам <p> */
+p {
+    font-family: 'Comfortaa', sans-serif !important;
+}
+
+
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 15px;
 }
 
-/* Подключение шрифта Montserrat */
-@import url('https://bunny.net');
-
-:root {
-    --bs-body-font-family: 'Montserrat', sans-serif !important;
-}
-
-* {
-    font-family: 'Montserrat', sans-serif !important;
-}
-
-/* Общий светло-голубой фон страницы */
-body, body.bg-light {
+body,
+body.bg-light {
     background-color: #f4f7fb !important;
     color: #1e293b;
 }
@@ -25,11 +39,13 @@ body, body.bg-light {
     max-width: 1240px !important;
 }
 
-input.form-control, select.form-select, textarea.form-control {
-    background-color: #ffffff !important;
+a {
+    color: #407dd8;
 }
 
-/* Шапка сайта в стиле референса */
+/* ==========================================================================
+   2. ШАПКА САЙТА (НАВИГАЦИЯ)
+   ========================================================================== */
 .navbar.bg-primary {
     background-color: #ffffff !important;
     border-bottom: 1.5px solid #cbd5e1 !important;
@@ -64,21 +80,40 @@ input.form-control, select.form-select, textarea.form-control {
 }
 
 .navbar.bg-primary .btn-outline-light {
-    color: #1e293b !important;
-    border: 1.5px solid #334155 !important;
-    background-color: #ffffff;
+    background-color: #407dd8 !important;
+    border: 1.5px solid #407dd8 !important;
+    color: #ffffff !important;
     border-radius: 8px;
-    font-weight: 500;
+    font-weight: 600;
     padding: 6px 16px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .navbar.bg-primary .btn-outline-light:hover {
-    background-color: #eef4fc !important;
-    border-color: #407dd8 !important;
-    color: #407dd8 !important;
+    background-color: #3268ba !important;
+    border-color: #3268ba !important;
+    color: #ffffff !important;
 }
 
-/* Стандартные карточки с тёмно-серыми рамками */
+.btn-logout-blue {
+    background-color: #407dd8 !important;
+    border: 1.5px solid #407dd8 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 6px 16px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-logout-blue:hover {
+    background-color: #3268ba !important;
+    border-color: #3268ba !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   3. БАЗОВЫЕ КАРТОЧКИ, КНОПКИ, ФОРМЫ, ТАБЛИЦЫ И КАПСУЛЫ (.badge)
+   ========================================================================== */
 .card {
     background-color: #ffffff;
     border: 1.5px solid #334155 !important;
@@ -111,11 +146,6 @@ input.form-control, select.form-select, textarea.form-control {
     color: #64748b !important;
 }
 
-/* Фирменный синий цвет #407dd8 */
-a {
-    color: #407dd8;
-}
-
 .btn-primary {
     background-color: #407dd8 !important;
     border-color: #407dd8 !important;
@@ -139,23 +169,27 @@ a {
     color: #3268ba !important;
 }
 
-.btn-secondary, .btn-outline-secondary, .btn-outline-danger {
+.btn-secondary,
+.btn-outline-secondary,
+.btn-outline-danger {
     border-radius: 8px !important;
 }
 
-/* Поля ввода */
-.form-control, .form-select {
+input.form-control,
+select.form-select,
+textarea.form-control {
+    background-color: #ffffff !important;
     border: 1.5px solid #94a3b8 !important;
     border-radius: 8px !important;
     padding: 8px 12px;
 }
 
-.form-control:focus, .form-select:focus {
+.form-control:focus,
+.form-select:focus {
     border-color: #407dd8 !important;
     box-shadow: 0 0 0 3px rgba(64, 125, 216, 0.18) !important;
 }
 
-/* Таблицы */
 .table {
     border-color: #cbd5e1 !important;
 }
@@ -180,18 +214,28 @@ a {
     white-space: nowrap;
 }
 
-/* Бейджи статусов */
 .badge {
     border-radius: 20px !important;
     padding: 5px 12px !important;
     font-weight: 500 !important;
     font-size: 0.78rem !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    cursor: default;
+}
+
+.badge:hover {
+    transform: translateY(-2px);
+    box-shadow: 2px 2px 0 #407dd8 !important;
 }
 
 .badge.bg-primary {
-    background-color: #eef4fc !important;
+    background-color: #ffffff !important;
+    border: 1.5px solid #407dd8 !important;
     color: #407dd8 !important;
-    border: 1px solid #407dd8;
+}
+
+.badge.bg-primary:hover {
+    background-color: #eaf2fd !important;
 }
 
 .badge.bg-warning {
@@ -212,9 +256,23 @@ a {
     border: 1px solid #94a3b8;
 }
 
-/* === ЭЛЕМЕНТЫ ГЛАВНОЙ СТРАНИЦЫ В СТИЛЕ РЕФЕРЕНСА === */
+.badge-accent {
+    background-color: #407dd8 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #407dd8 !important;
+    font-weight: 600;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    cursor: default;
+}
 
-/* Белая плашка навигации/преимуществ как блок фильтров на скриншоте */
+.badge-accent:hover {
+    background-color: #3268ba !important;
+    transform: translateY(-2px);
+    box-shadow: 2px 2px #ffffff, 0.5px 0.5px 0 #407dd8 !important;
+}
+/* ==========================================================================
+   4. ГЛАВНАЯ СТРАНИЦА: ПЛАШКИ, ТАРИФЫ И АНИМАЦИИ
+   ========================================================================== */
 .ref-filter-bar {
     background-color: #ffffff;
     border: 1.5px solid #334155;
@@ -238,7 +296,6 @@ a {
     color: #407dd8 !important;
 }
 
-
 .ref-pill {
     display: inline-block;
     padding: 6px 14px;
@@ -258,8 +315,6 @@ a {
     font-weight: 600;
 }
 
-/* Голубой горизонтальный CTA-баннер с кнопкой справа (как «Не нашли нужную инструкцию?») */
-/* Голубой горизонтальный CTA-баннер с кнопкой справа */
 .ref-cta-banner {
     background-color: #eaf2fd !important;
     border: 1.5px solid #407dd8 !important;
@@ -283,8 +338,6 @@ a {
     transform: translateX(3px);
 }
 
-
-/* Плавное появление карточек тарифов снизу по очереди */
 @keyframes slideUpTariff {
     from {
         opacity: 0;
@@ -323,67 +376,18 @@ a {
     margin-bottom: 12px;
 }
 
-/* Футер-карточка в стиле референса с синей нижней тенью */
-.ref-footer-label {
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #64748b;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-    display: flex;
-    gap: 6px;
+.scroll-reveal {
+    opacity: 0;
+    transform: translateY(35px);
 }
 
-.ref-footer-label::before {
-    content: "•";
-    color: #407dd8;
-    font-size: 1.1rem;
-    line-height: 1;
+.scroll-reveal.is-visible {
+    animation: slideUpTariff 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.ref-footer-card {
-    background-color: #ffffff;
-    border: 1.5px solid #334155;
-    border-radius: 12px;
-    padding: 26px 32px;
-    box-shadow: 0 4px 0 #407dd8;
-}
-
-.ref-footer-col-border {
-    border-left: 1px solid #e2e8f0;
-}
-
-@media (max-width: 767px) {
-    .ref-footer-col-border {
-        border-left: none;
-        border-top: 1px solid #e2e8f0;
-        padding-top: 16px;
-        margin-top: 16px;
-    }
-}
-
-.ref-footer-title {
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: #94a3b8;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    margin-bottom: 3px;
-}
-
-.ref-footer-val {
-    font-size: 0.88rem;
-    font-weight: 500;
-    color: #1e293b;
-    margin-bottom: 14px;
-}
-
-.ref-footer-val:last-child {
-    margin-bottom: 0;
-}
-
-/* Первый экран ровно во весь десктопный монитор, чтобы нижние секции не выглядывали */
+/* ==========================================================================
+   5. СЕКЦИИ, ЗАГОЛОВКИ И ВВОДНЫЕ АБЗАЦЫ (<p>)
+   ========================================================================== */
 @media (min-width: 992px) {
     .hero-viewport {
         min-height: calc(100vh - 72px);
@@ -392,9 +396,17 @@ a {
         justify-content: space-between;
         padding-bottom: 36px;
     }
+
+    .screen-section-footer {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding-top: 72px;
+        padding-bottom: 48px;
+    }
 }
-/* Полноэкранное разделение секций (как на референсе) */
-/* Чёткое разделение секций с фиксированными отступами (без пустых зон при масштабе < 100%) */
+
 .screen-section {
     border-bottom: 1.5px solid #cbd5e1;
     padding-top: 72px;
@@ -411,13 +423,30 @@ a {
     padding-bottom: 84px;
 }
 
-/* Акцентный синий цвет в заголовках без курсива */
 .heading-accent {
-    color: #407dd8;
+    color: inherit;
     font-style: normal;
 }
 
-/* Горизонтальная дорожная карта этапов со стрелками */
+/* Вводные абзацы под заголовками разделов: единый отступ 20px и наклон как на референсе */
+.screen-section h1 + p,
+.screen-section h2 + p,
+.screen-section-footer h2 + p {
+    margin-left: 20px !important;
+}
+
+/* ==========================================================================
+   6. ВТОРОЙ ЭКРАН: ЭТАПЫ ПОДКЛЮЧЕНИЯ, ДОРОЖНАЯ КАРТА И FAQ
+   ========================================================================== */
+#how-it-works .card {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#how-it-works .card:hover {
+    border-color: #407dd8 !important;
+    box-shadow: 4px 4px 0 #407dd8 !important;
+}
+
 .stage-flow-bar {
     background-color: #ffffff;
     border: 1.5px solid #334155;
@@ -434,16 +463,36 @@ a {
     box-shadow: 4px 4px 0 #407dd8 !important;
 }
 
-
 .stage-flow-arrow {
     color: #407dd8;
     font-weight: 700;
     margin: 0 10px;
 }
 
-/* Аккордеон «Часто задаваемые вопросы» в стиле референса */
-/* Аккордеон «Часто задаваемые вопросы» в мягком голубом стиле баннера с плавным раскрытием */
-/* Аккордеон «Часто задаваемые вопросы» в мягком голубом стиле баннера с плавным раскрытием */
+.stage-flow-item {
+    display: inline-block;
+    transition: transform 0.2s ease, color 0.2s ease;
+    cursor: default;
+}
+
+.stage-flow-item:hover {
+    transform: translateY(-2px);
+    color: #407dd8;
+}
+
+.stage-flow-link {
+    display: inline-block;
+    color: #407dd8 !important;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.stage-flow-link:hover {
+    transform: translateY(-2px);
+    color: #3268ba !important;
+}
+
 .faq-item {
     background-color: #eaf2fd !important;
     border: 1.5px solid #407dd8 !important;
@@ -509,7 +558,6 @@ a {
     transform: rotate(180deg);
 }
 
-/* Плавная анимация раскрытия ответа */
 .faq-answer {
     max-height: 0;
     opacity: 0;
@@ -532,66 +580,113 @@ a {
     border-top-color: #bfdbfe;
 }
 
-/* Полноэкранный подвал (Третий экран) */
-@media (min-width: 992px) {
-    .screen-section-footer {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding-top: 72px;
-        padding-bottom: 48px;
-    }
-}
-
-/* Эффект наведения на карточки этапов подключения (как у карточек тарифов) */
-#how-it-works .card {
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-#how-it-works .card:hover {
-    border-color: #407dd8 !important;
-    box-shadow: 4px 4px 0 #407dd8 !important;
-}
-
-/* Плавное поочерёдное появление всех блоков снизу при прокрутке (как у тарифов) */
-.scroll-reveal {
-    opacity: 0;
-    transform: translateY(35px);
-}
-
-.scroll-reveal.is-visible {
-    animation: slideUpTariff 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-/* Плавная анимация пунктов в дорожной карте этапов при наведении */
-.stage-flow-item {
-    display: inline-block;
-    transition: transform 0.2s ease, color 0.2s ease;
-    cursor: default;
-}
-
-.stage-flow-item:hover {
-    transform: translateY(-2px);
-    color: #407dd8;
-}
-
-.stage-flow-link {
-    display: inline-block;
+.faq-ask-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: #407dd8 !important;
     font-weight: 600;
     text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.faq-ask-link:hover {
+    background-color: #eaf2fd;
+    color: #2558a8 !important;
+    transform: translateY(-1px);
+}
+
+.faq-ask-link .faq-arrow {
+    display: inline-block;
+    transition: transform 0.25s ease;
+}
+
+.faq-ask-link:hover .faq-arrow {
+    transform: translate(3px, 3px);
+}
+
+/* ==========================================================================
+   7. ТРЕТИЙ ЭКРАН: ФУТЕР И КОНТАКТЫ
+   ========================================================================== */
+.ref-footer-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 6px;
+}
+
+.ref-footer-label::before {
+    content: "•";
+    color: #407dd8;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.ref-footer-card {
+    background-color: #ffffff;
+    border: 1.5px solid #334155;
+    border-radius: 12px;
+    padding: 26px 32px;
+    box-shadow: 0 4px 0 #407dd8;
+}
+
+.ref-footer-col-border {
+    border-left: 1px solid #e2e8f0;
+}
+
+@media (max-width: 767px) {
+    .ref-footer-col-border {
+        border-left: none;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 16px;
+        margin-top: 16px;
+    }
+}
+
+.ref-footer-title {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 3px;
+}
+
+.ref-footer-val {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #1e293b;
+    margin-bottom: 14px;
+}
+
+.ref-footer-val:last-child {
+    margin-bottom: 0;
+}
+
+#contacts a:not(.btn) {
+    display: inline-block;
     transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.stage-flow-link:hover {
+#contacts a:not(.btn):hover {
+    color: #2558a8 !important;
     transform: translateY(-2px);
-    color: #3268ba !important;
 }
 
-/* === ЕДИНЫЙ СТИЛЬ ДЛЯ ВСЕХ ОСТАЛЬНЫХ СТРАНИЦ САЙТА === */
-
-/* Карточки на внутренних страницах (как блоки на главной) */
+#contacts .text-muted a:hover,
+#contacts a.text-muted:hover {
+    color: #407dd8 !important;
+    transform: translateY(-2px);
+}
+/* ==========================================================================
+   8. ВНУТРЕННИЕ СТРАНИЦЫ И ЛИЧНЫЙ КАБИНЕТ
+   ========================================================================== */
 .container .card {
     background-color: #ffffff;
     border: 1.5px solid #334155 !important;
@@ -606,7 +701,6 @@ a {
     box-shadow: 4px 4px 0 #407dd8 !important;
 }
 
-/* Шапки карточек */
 .container .card-header {
     background-color: #eaf2fd !important;
     border-bottom: 1.5px solid #407dd8 !important;
@@ -632,7 +726,6 @@ a {
     color: #475569 !important;
 }
 
-/* Аккуратные таблицы внутри карточек */
 .container .table {
     margin-bottom: 0;
 }
@@ -661,7 +754,6 @@ a {
     border-color: #e2e8f0 !important;
 }
 
-/* Поля форм и кнопки в едином стиле */
 .container .form-label {
     font-weight: 600;
     font-size: 0.88rem;
@@ -694,41 +786,8 @@ a {
     padding-bottom: 5px;
     border-radius: 8px !important;
 }
-/* Плавное выезжание полей редактирования контактов в профиле */
-.contact-edit-collapse {
-    max-height: 0;
-    opacity: 0;
-    overflow: hidden;
-    margin-top: 0;
-    transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.25s ease,
-                margin-top 0.3s ease;
-}
 
-.contact-edit-collapse.open {
-    max-height: 160px;
-    opacity: 1;
-    margin-top: 10px;
-}
-
-/* Плавное выезжание полей редактирования контактов в профиле */
-.contact-edit-collapse {
-    max-height: 0;
-    opacity: 0;
-    overflow: hidden;
-    margin-top: 0;
-    transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.25s ease,
-                margin-top 0.3s ease;
-}
-
-.contact-edit-collapse.open {
-    max-height: 160px;
-    opacity: 1;
-    margin-top: 10px;
-}
-
-/* Единый голубой контейнер для кнопки и поля ввода контактов */
+/* Единый голубой контейнер для кнопки и поля ввода контактов в профиле */
 .contact-box {
     background-color: #ffffff;
     border: 1.5px solid #407dd8;
@@ -779,116 +838,9 @@ a {
     border-top-color: #bfdbfe;
 }
 
-/* Белый фон с синей рамкой и синим текстом для всех синих капсул на сайте */
-.badge.bg-primary {
-    background-color: #ffffff !important;
-    border: 1.5px solid #407dd8 !important;
-    color: #407dd8 !important;
-}
-
-/* Плавная реакция на наведение для всех капсул (.badge) на сайте */
-.badge {
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-    cursor: default;
-}
-
-.badge:hover {
-    transform: translateY(-2px);
-    box-shadow: 2px 2px 0 #407dd8 !important;
-}
-
-.badge.bg-primary:hover {
-    background-color: #eaf2fd !important;
-}
-
-/* Отдельный класс для синей капсулы с белым текстом и заметным белым обрамлением */
-/* Синяя капсула с белым эффектом тени при наведении */
-.badge-accent {
-    background-color: #407dd8 !important;
-    color: #ffffff !important;
-    border: 1.5px solid #407dd8 !important;
-    font-weight: 600;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-    cursor: default;
-}
-
-.badge-accent:hover {
-    background-color: #3268ba !important;
-    transform: translateY(-2px);
-    box-shadow: 2px 2px #ffffff, 0.5px 0.5px 0 #407dd8 !important;
-}
-
-/* Эффект при наведении на ссылку «Не нашли свой вопрос? Оставить заявку ↘» */
-.faq-ask-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: #407dd8 !important;
-    font-weight: 600;
-    text-decoration: none;
-    padding: 6px 12px;
-    border-radius: 8px;
-    transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
-}
-
-.faq-ask-link:hover {
-    background-color: #eaf2fd;
-    color: #2558a8 !important;
-    transform: translateY(-1px);
-}
-
-.faq-ask-link .faq-arrow {
-    display: inline-block;
-    transition: transform 0.25s ease;
-}
-
-.faq-ask-link:hover .faq-arrow {
-    transform: translate(3px, 3px);
-}
-
-/* Синяя кнопка выхода в шапке в едином стиле сайта */
-.btn-logout-blue {
-    background-color: #407dd8 !important;
-    border: 1.5px solid #407dd8 !important;
-    color: #ffffff !important;
-    font-weight: 600;
-    border-radius: 8px;
-    padding: 6px 16px;
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
-}
-
-.btn-logout-blue:hover {
-    background-color: #3268ba !important;
-    border-color: #3268ba !important;
-    color: #ffffff !important;
-}
-
-/* Плавный эффект наведения для всех ссылок в третьем экране (футере) */
-#contacts a:not(.btn) {
-    display: inline-block;
-    transition: transform 0.2s ease, color 0.2s ease;
-}
-
-#contacts a:not(.btn):hover {
-    color: #2558a8 !important;
-    transform: translateY(-2px);
-}
-
-/* Подсветка нижних серых ссылок в самом низу страницы */
-#contacts .text-muted a:hover,
-#contacts a.text-muted:hover {
-    color: #407dd8 !important;
-    transform: translateY(-2px);
-}
-
-/* Единый левый отступ 20px для вводных абзацев под заголовками разделов */
-.screen-section h1 + p,
-.screen-section h2 + p,
-.screen-section-footer h2 + p {
-    margin-left: 20px !important;
-}
-
-/* === ЛОКАЛЬНЫЙ КАСТОМНЫЙ СЕЛЕКТ ТАРИФОВ И КАЛЕНДАРЬ === */
+/* ==========================================================================
+   9. ЛОКАЛЬНЫЙ КАСТОМНЫЙ СЕЛЕКТ ТАРИФОВ И КАЛЕНДАРЬ
+   ========================================================================== */
 .custom-picker-wrapper {
     position: relative;
     user-select: none;
@@ -930,9 +882,9 @@ a {
     left: 0;
     right: 0;
     background: #ffffff;
-    border: 1.5px solid #334155;
+    border: 1.5px solid #cbd5e1;
     border-radius: 12px;
-    box-shadow: 4px 4px 0 #407dd8;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
     z-index: 1050;
     overflow: hidden;
     display: none;
@@ -942,9 +894,8 @@ a {
     display: block;
 }
 
-/* Пункты выпадающего списка тарифов */
 .custom-select-option {
-    padding: 12px 16px;
+    padding: 8px 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -965,7 +916,6 @@ a {
     background-color: #dfecfc;
 }
 
-/* Локальный фирменный календарь */
 .custom-calendar-dropdown {
     width: 310px;
     max-width: 100%;
