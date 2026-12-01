@@ -217,10 +217,27 @@ a {
 /* Белая плашка навигации/преимуществ как блок фильтров на скриншоте */
 .ref-filter-bar {
     background-color: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1.5px solid #334155;
     border-radius: 12px;
     padding: 16px 22px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
+.ref-filter-bar:hover {
+    border-color: #407dd8 !important;
+    box-shadow: 4px 4px 0 #407dd8 !important;
+}
+
+.ref-filter-bar .d-flex.align-items-center > span:last-child {
+    transition: transform 0.2s ease, color 0.2s ease;
+    cursor: default;
+}
+
+.ref-filter-bar .d-flex.align-items-center:hover > span:last-child {
+    transform: translateY(-2px);
+    color: #407dd8 !important;
+}
+
 
 .ref-pill {
     display: inline-block;
@@ -410,7 +427,14 @@ a {
     font-size: 0.92rem;
     font-weight: 500;
     color: #1e293b;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
+.stage-flow-bar:hover {
+    border-color: #407dd8 !important;
+    box-shadow: 4px 4px 0 #407dd8 !important;
+}
+
 
 .stage-flow-arrow {
     color: #407dd8;

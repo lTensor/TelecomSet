@@ -61,7 +61,7 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
                     <div class="d-flex flex-wrap align-items-center gap-4">
                         <div class="d-flex align-items-center">
                             <span class="me-2 fw-bold" style="color: #407dd8; font-size: 1.1rem;">✓</span>
-                            <span class="small fw-medium" style="color: #1e293b;">Оптоволокно до <strong>500 Мбит/с</strong></span>
+                            <span class="small fw-medium" style="color: #1e293b;">Оптоволокно до 500 Мбит/с</span>
                         </div>
                         <div class="d-flex align-items-center">
                             <span class="me-2 fw-bold" style="color: #407dd8; font-size: 1.1rem;">✓</span>
@@ -69,11 +69,11 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
                         </div>
                         <div class="d-flex align-items-center">
                             <span class="me-2 fw-bold" style="color: #407dd8; font-size: 1.1rem;">✓</span>
-                            <span class="small fw-medium" style="color: #1e293b;">Подключение за <strong>1 день</strong></span>
+                            <span class="small fw-medium" style="color: #1e293b;">Подключение за 1 день</span>
                         </div>
                         <div class="d-flex align-items-center">
                             <span class="me-2 fw-bold" style="color: #407dd8; font-size: 1.1rem;">✓</span>
-                            <span class="small fw-medium" style="color: #1e293b;">Техподдержка <strong>24/7</strong></span>
+                            <span class="small fw-medium" style="color: #1e293b;">Техподдержка 24/7</span>
                         </div>
                     </div>
                 </div>
@@ -250,8 +250,8 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
                     Часто задаваемые <span class="heading-accent">вопросы</span>
                 </h2>
             </div>
-            <a href="client_order.php" class="faq-ask-link">
-                <span>Не нашли свой вопрос? Оставить заявку</span>
+            <a href="#contacts" class="faq-ask-link">
+                <span>Не нашли свой вопрос? Свяжитесь с нами</span>
                 <span class="faq-arrow">↘</span>
             </a>
         </div>
