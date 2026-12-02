@@ -22,7 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_id'], $_POST['n
         $_SESSION['flash_status'] = "Статус заявки №{$quick_id} обновлён на «{$new_status}».";
     }
 
-    $redirect_query = $_SERVER['QUERY_STRING'] ? '?' . $_SERVER['QUERY_STRING'] : '';
+    $return_tab = trim($_POST['return_tab'] ?? '');
+    $redirect_query = $return_tab !== '' ? '?status=' . urlencode($return_tab) : '';
     header('Location: index.php' . $redirect_query);
     exit;
 }
@@ -115,10 +116,11 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                        <!-- Кликабельные плашки-счётчики разделов + История заявок справа -->
             <div class="d-flex flex-wrap align-items-center gap-2 mb-3" id="statusFilterTabs">
                 <?php
+                    $processed_total = $status_counts['В работе'] + $status_counts['Подключено'] + $status_counts['Отменена'];
                     $tabs = [
                         'unprocessed' => ['label' => 'Необработанные', 'count' => $status_counts['Новая']],
-                        'processed'   => ['label' => 'Обработанные',   'count' => $status_counts['В работе']],
-                        'confirmed'   => ['label' => 'Подтверждённые', 'count' => $status_counts['Подключено']],
+                        'processed'   => ['label' => 'Обработанные',   'count' => $processed_total],
+                        'confirmed'   => ['label' => 'Подтверждённые', 'count' => 0],
                     ];
                 ?>
                 <?php foreach ($tabs as $val => $info): ?>
@@ -224,36 +226,44 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <div class="small text-muted"><?= (int)$r['speed'] ?> Мбит/с • <?= number_format($r['price'], 0, '', ' ') ?> ₽</div>
                                     </td>
                                     <td class="px-2 text-nowrap"><?= date('d.m.Y', strtotime($r['desired_date'])) ?></td>
-                                    <td class="px-2 pe-3 text-nowrap <?= $role === 'admin' ? '' : 'text-end' ?>">
-                                        <div class="position-relative d-inline-block status-picker">
-                                            <button type="button"
-                                                    class="btn status-badge-btn dropdown-toggle status-picker-btn"
-                                                    title="Нажмите, чтобы изменить статус">
-                                                <?= htmlspecialchars($r['status']) ?>
-                                            </button>
-                                            <ul class="dropdown-menu dropdown-menu-end status-dropdown-menu">
-                                                <?php $status_options = ['Новая', 'В работе', 'Подключено', 'Отменена']; ?>
-                                                <?php foreach ($status_options as $st_name): ?>
-                                                    <?php $is_curr = ($r['status'] === $st_name); ?>
-                                                    <li>
-                                                        <form method="POST" class="m-0">
-                                                            <input type="hidden" name="quick_id" value="<?= (int)$r['id_request'] ?>">
-                                                            <input type="hidden" name="new_status" value="<?= $st_name ?>">
-                                                            <button type="submit"
-                                                                    class="dropdown-item status-dropdown-item <?= $is_curr ? 'active-status' : '' ?>"
-                                                                    <?= $is_curr ? 'disabled' : '' ?>>
-                                                                <span><?= $st_name ?></span>
-                                                                <?php if ($is_curr): ?>
-                                                                    <span style="color: #407dd8;">✓</span>
-                                                                <?php endif; ?>
-                                                            </button>
-                                                        </form>
-                                                    </li>
-                                                <?php endforeach; ?>
-                                            </ul>
-
-                                        </div>
+                                                                        <td class="px-2 pe-3 text-nowrap <?= $role === 'admin' ? '' : 'text-end' ?>">
+                                        <?php
+                                            $available_transitions = [];
+                                            if ($r['status'] === 'Новая') {
+                                                $available_transitions = ['В работе'];
+                                            } elseif ($r['status'] === 'В работе') {
+                                                $available_transitions = ['Подключено', 'Отменена'];
+                                            } elseif ($r['status'] === 'Подключено' || $r['status'] === 'Отменена') {
+                                                $available_transitions = ['В работе'];
+                                            }
+                                        ?>
+                                        <?php if (!empty($available_transitions)): ?>
+                                            <div class="position-relative d-inline-block status-picker">
+                                                <button type="button"
+                                                        class="btn status-badge-btn dropdown-toggle status-picker-btn"
+                                                        title="Нажмите, чтобы изменить статус">
+                                                    <?= htmlspecialchars($r['status']) ?>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end status-dropdown-menu">
+                                                    <?php foreach ($available_transitions as $st_name): ?>
+                                                        <li>
+                                                            <form method="POST" class="m-0 status-change-form">
+                                                                <input type="hidden" name="quick_id" value="<?= (int)$r['id_request'] ?>">
+                                                                <input type="hidden" name="new_status" value="<?= $st_name ?>">
+                                                                <input type="hidden" name="return_tab" value="<?= htmlspecialchars($status_filter) ?>">
+                                                                <button type="submit" class="dropdown-item status-dropdown-item">
+                                                                    <span><?= $st_name ?></span>
+                                                                </button>
+                                                            </form>
+                                                        </li>
+                                                    <?php endforeach; ?>
+                                                </ul>
+                                            </div>
+                                        <?php else: ?>
+                                            <span class="badge bg-secondary"><?= htmlspecialchars($r['status']) ?></span>
+                                        <?php endif; ?>
                                     </td>
+
                                     <?php if ($role === 'admin'): ?>
                                         <td class="px-2 pe-3 text-end">
                                             <a href="delete.php?id=<?= (int)$r['id_request'] ?>" 
@@ -330,9 +340,9 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         const matchTab = (rowStatus) => {
             if (activeTab === 'unprocessed') return rowStatus === 'Новая';
-            if (activeTab === 'processed') return rowStatus === 'В работе';
-            if (activeTab === 'confirmed') return rowStatus === 'Подключено';
-            if (activeTab === 'history') return rowStatus === 'Подключено' || rowStatus === 'Отменена';
+            if (activeTab === 'processed') return rowStatus === 'В работе' || rowStatus === 'Подключено' || rowStatus === 'Отменена';
+            if (activeTab === 'confirmed') return false;
+            if (activeTab === 'history') return false;
             return true;
         };
 
@@ -343,14 +353,21 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
             const rows = Array.from(tableBody.querySelectorAll('tr'));
             let visibleCount = 0;
 
+            let lastVisibleRow = null;
+
             rows.forEach(row => {
+                row.classList.remove('is-last-visible');
                 const textMatch = row.textContent.toLowerCase().includes(query);
                 const tabMatch = matchTab(row.dataset.status || '');
                 const isVisible = textMatch && tabMatch;
                 row.classList.toggle('d-none', !isVisible);
-                if (isVisible) visibleCount++;
+                if (isVisible) {
+                    visibleCount++;
+                    lastVisibleRow = row;
+                }
             });
 
+            if (lastVisibleRow) lastVisibleRow.classList.add('is-last-visible');
             tfoot.classList.toggle('d-none', visibleCount > 0);
         };
 
@@ -368,6 +385,9 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 const newUrl = activeTab ? `index.php?status=${encodeURIComponent(activeTab)}` : 'index.php';
                 window.history.replaceState({}, '', newUrl);
+                document.querySelectorAll('.status-change-form input[name="return_tab"]').forEach(inp => {
+                    inp.value = activeTab;
+                });
 
                 applyAllFilters();
             });

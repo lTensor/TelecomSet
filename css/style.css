@@ -30,7 +30,12 @@ p {
 }
 
 .container {
+    width: 100% !important;
     max-width: 1240px !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
 }
 
 a {
@@ -744,8 +749,7 @@ textarea.form-control {
     border-color: #e2e8f0 !important;
 }
 
-/* Кликабельная карточка клиента (ФИО + телефон) в таблице заявок */
-/* Восстановление скруглённых углов таблицы при открытом overflow для выпадающих меню */
+/* Прозрачный фон ячеек и скругление углов таблицы */
 .container .card .table thead tr:first-child th:first-child {
     border-top-left-radius: 10.5px;
 }
@@ -754,21 +758,32 @@ textarea.form-control {
     border-top-right-radius: 10.5px;
 }
 
-.container .card .table tbody tr:last-child td:first-child {
+.container .card .table tbody td,
+.container .card .table tfoot td {
+    background-color: transparent !important;
+}
+
+.container .card .table {
+    margin-bottom: 0 !important;
+}
+
+.container .card .table tbody tr.is-last-visible td:first-child,
+.container .card .table tfoot tr:last-child td:first-child {
     border-bottom-left-radius: 10.5px;
 }
 
-.container .card .table tbody tr:last-child td:last-child {
+.container .card .table tbody tr.is-last-visible td:last-child,
+.container .card .table tfoot tr:last-child td:last-child {
     border-bottom-right-radius: 10.5px;
 }
 
-.container .card .table tbody tr:last-child td {
+.container .card .table tbody tr.is-last-visible td {
     border-bottom: none !important;
 }
 
-/* Акцентное выделение новых необработанных заявок в таблице */
+/* Акцентное выделение новых заявок: inset box-shadow повторяет дугу border-radius 10.5px */
 .container .table tbody tr.row-new-request td {
-    background-color: #f4f8fe !important;
+    background-color: rgba(64, 125, 216, 0.06) !important;
 }
 
 .container .table tbody tr.row-new-request td:first-child {
@@ -776,7 +791,7 @@ textarea.form-control {
     color: #407dd8 !important;
 }
 
-/* Эффект наведения на имя и телефон клиента (подъём вверх + фирменный синий) */
+/* Эффект наведения на имя и телефон клиента */
 .client-cell-link {
     display: inline-block;
     text-decoration: none;
@@ -840,30 +855,6 @@ textarea.form-control {
     background-color: #eef4fc !important;
     border-color: #407dd8 !important;
     color: #407dd8 !important;
-}
-
-.status-badge-btn.status-new {
-    background-color: #eaf2fd !important;
-    color: #407dd8 !important;
-    border: 1.5px solid #93c5fd !important;
-}
-
-.status-badge-btn.status-work {
-    background-color: #fef3c7 !important;
-    color: #b45309 !important;
-    border: 1.5px solid #fcd34d !important;
-}
-
-.status-badge-btn.status-done {
-    background-color: #dcfce7 !important;
-    color: #15803d !important;
-    border: 1.5px solid #86efac !important;
-}
-
-.status-badge-btn.status-cancel {
-    background-color: #f1f5f9 !important;
-    color: #475569 !important;
-    border: 1.5px solid #cbd5e1 !important;
 }
 
 .container .form-label {
