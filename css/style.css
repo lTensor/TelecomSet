@@ -930,6 +930,17 @@ textarea.form-control {
     color: #407dd8 !important;
 }
 
+.container .filter-tab-pill.active,
+.container .filter-tab-pill.active:hover {
+    background-color: #407dd8 !important;
+    border-color: #407dd8 !important;
+    color: #ffffff !important;
+}
+
+.container .filter-tab-pill.active span:first-child {
+    color: #ffffff !important;
+}
+
 /* Единый голубой контейнер для кнопки и поля ввода контактов в профиле */
 .contact-box {
     background-color: #ffffff;

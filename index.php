@@ -61,14 +61,6 @@ $sql = "SELECT r.id_request, r.date_create, r.desired_date, r.comment, r.status,
 
 $params = [];
 
-if ($status_filter === 'unprocessed') {
-    $sql .= " AND r.status = 'Новая'";
-} elseif ($status_filter === 'processed') {
-    $sql .= " AND r.status = 'В работе'";
-} elseif ($status_filter === 'confirmed') {
-    $sql .= " AND r.status = 'Подключено'";
-}
-
 if ($search !== '') {
     $sql .= " AND (c.fio LIKE ? OR c.address LIKE ? OR c.phone LIKE ?)";
     $params[] = "%$search%";
@@ -101,7 +93,7 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <?php require 'menu.php'; ?>
 
 <div class="container mt-4 mb-5">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h6 class="fw-semibold mb-1" style="color: #407dd8;">Рабочее место специалиста</h6>
             <h3 class="fw-bold mb-0" style="color: #0f172a;">Заявки на подключение интернета</h3>
@@ -120,8 +112,8 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <!-- Панель фильтров-счётчиков и мгновенного поиска -->
     <div class="card no-card-hover mb-4">
         <div class="card-body p-3">
-            <!-- Кликабельные плашки-счётчики разделов -->
-            <div class="d-flex flex-wrap gap-2 mb-3">
+                       <!-- Кликабельные плашки-счётчики разделов + История заявок справа -->
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3" id="statusFilterTabs">
                 <?php
                     $tabs = [
                         'unprocessed' => ['label' => 'Необработанные', 'count' => $status_counts['Новая']],
@@ -130,18 +122,26 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     ];
                 ?>
                 <?php foreach ($tabs as $val => $info): ?>
-                    <?php
-                        $is_active = ($status_filter === $val);
-                        $href = 'index.php' . ($val !== '' ? '?status=' . urlencode($val) : '');
-                    ?>
-                    <a href="<?= htmlspecialchars($href) ?>"
-                       class="<?= $is_active ? 'btn btn-sm btn-primary' : 'filter-tab-pill' ?> d-inline-flex align-items-center gap-2 px-3 py-1 text-decoration-none">
+                    <?php $is_active = ($status_filter === $val); ?>
+                    <button type="button"
+                            data-tab="<?= $val ?>"
+                            class="filter-tab-pill <?= $is_active ? 'active' : '' ?> d-inline-flex align-items-center gap-2 px-3 py-1">
                         <span><?= $info['label'] ?></span>
-                        <span class="badge <?= $is_active ? 'bg-white text-primary' : 'bg-secondary' ?> rounded-pill" style="padding: 2px 8px !important;">
+                        <span class="badge bg-secondary rounded-pill" style="padding: 2px 8px !important;">
                             <?= $info['count'] ?>
                         </span>
-                    </a>
+                    </button>
                 <?php endforeach; ?>
+
+                <button type="button"
+                        data-tab="history"
+                        class="filter-tab-pill <?= $status_filter === 'history' ? 'active' : '' ?> d-inline-flex align-items-center gap-2 px-3 py-1 ms-md-auto">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>История заявок</span>
+                </button>
             </div>
 
             <!-- Строка мгновенного поиска (без кнопок «Найти» и «Сброс») -->
@@ -191,7 +191,7 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     ];
                                     $btn_status_class = $status_classes[$r['status']] ?? 'status-new';
                                 ?>
-                                <tr class="<?= $r['status'] === 'Новая' ? 'row-new-request' : '' ?>">
+                                <tr data-status="<?= htmlspecialchars($r['status']) ?>" class="<?= $r['status'] === 'Новая' ? 'row-new-request' : '' ?>">
                                     <td class="fw-bold px-2 ps-3">#<?= (int)$r['id_request'] ?></td>
                                     <td class="px-2" style="white-space: normal;">
                                         <a href="edit.php?id=<?= (int)$r['id_request'] ?>"
@@ -313,45 +313,79 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
     }, 3000);
 
-    // Мгновенный поиск по строкам таблицы
+    // Мгновенная фильтрация по вкладкам и строке поиска без перезагрузки страницы
     const searchInput = document.getElementById('liveSearchInput');
     const clearBtn = document.getElementById('clearSearchBtn');
+    const tabsContainer = document.getElementById('statusFilterTabs');
     const tableBody = document.querySelector('.table tbody');
 
-    if (searchInput && tableBody) {
+    if (tableBody) {
         const table = tableBody.closest('table');
         const tfoot = document.createElement('tfoot');
         tfoot.className = 'd-none';
-        tfoot.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-muted border-0">По вашему запросу заявки не найдены.</td></tr>';
+        tfoot.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-muted border-0">Заявки по заданным условиям не найдены.</td></tr>';
         table.appendChild(tfoot);
 
-        const filterRows = () => {
-            const query = searchInput.value.trim().toLowerCase();
+        let activeTab = new URLSearchParams(window.location.search).get('status') || '';
+
+        const matchTab = (rowStatus) => {
+            if (activeTab === 'unprocessed') return rowStatus === 'Новая';
+            if (activeTab === 'processed') return rowStatus === 'В работе';
+            if (activeTab === 'confirmed') return rowStatus === 'Подключено';
+            if (activeTab === 'history') return rowStatus === 'Подключено' || rowStatus === 'Отменена';
+            return true;
+        };
+
+        const applyAllFilters = () => {
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
             if (clearBtn) clearBtn.classList.toggle('d-none', query === '');
 
             const rows = Array.from(tableBody.querySelectorAll('tr'));
             let visibleCount = 0;
 
             rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                const isMatch = text.includes(query);
-                row.classList.toggle('d-none', !isMatch);
-                if (isMatch) visibleCount++;
+                const textMatch = row.textContent.toLowerCase().includes(query);
+                const tabMatch = matchTab(row.dataset.status || '');
+                const isVisible = textMatch && tabMatch;
+                row.classList.toggle('d-none', !isVisible);
+                if (isVisible) visibleCount++;
             });
 
             tfoot.classList.toggle('d-none', visibleCount > 0);
         };
-        searchInput.addEventListener('input', filterRows);
 
-        if (clearBtn) {
+        if (tabsContainer) {
+            tabsContainer.addEventListener('click', (e) => {
+                const tabBtn = e.target.closest('[data-tab]');
+                if (!tabBtn) return;
+
+                const clickedTab = tabBtn.dataset.tab;
+                activeTab = (activeTab === clickedTab) ? '' : clickedTab;
+
+                tabsContainer.querySelectorAll('[data-tab]').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.tab === activeTab);
+                });
+
+                const newUrl = activeTab ? `index.php?status=${encodeURIComponent(activeTab)}` : 'index.php';
+                window.history.replaceState({}, '', newUrl);
+
+                applyAllFilters();
+            });
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', applyAllFilters);
+        }
+
+        if (clearBtn && searchInput) {
             clearBtn.addEventListener('click', () => {
                 searchInput.value = '';
-                filterRows();
+                applyAllFilters();
                 searchInput.focus();
             });
         }
 
-        if (searchInput.value.trim() !== '') filterRows();
+        applyAllFilters();
     }
         // Копирование адреса подключения в буфер обмена
     document.addEventListener('click', (e) => {
