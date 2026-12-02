@@ -352,37 +352,42 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
                 </div>
             </div>
 
-            <div class="col-md-4 d-flex">
-                <div class="card w-100">
-                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <!-- Карточка 02: Почта -->
+                <div class="col-md-4 d-flex">
+                    <div class="ref-tariff-card w-100 d-flex flex-column justify-content-between" style="min-height: 220px; background-color: #eaf2fd; border-color: #407dd8;">
                         <div>
                             <div class="ref-card-num">02 • ПОЧТА</div>
-                            <h5 class="fw-bold mb-2" style="color: #0f172a;">Техническая поддержка 24/7</h5>
-                            <p class="text-muted small mb-3" style="line-height: 1.6;">
+                            <h5 class="fw-bold mb-2">Техническая поддержка 24/7</h5>
+                            <p class="text-muted small mb-0" style="line-height: 1.6;">
                                 Оперативная помощь по настройке роутера, смене тарифного плана и обслуживанию линии связи.
                             </p>
                         </div>
-                        <a href="mailto:support@telecomset.ru" class="fw-bold fs-5 text-decoration-none" style="color: #407dd8;">support@telecomset.ru</a>
+                        <div class="pt-4">
+                            <a href="mailto:support@telecomset.ru" class="fw-bold text-decoration-none fs-5" style="color: #407dd8;">
+                                support@telecomset.ru
+                            </a>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="col-md-4 d-flex">
-                <div class="card w-100" style="background-color: #eaf2fd; border-color: #407dd8 !important;">
-                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <!-- Карточка 03: Личный кабинет -->
+                <div class="col-md-4 d-flex">
+                    <div class="ref-tariff-card w-100 d-flex flex-column justify-content-between" style="min-height: 220px;">
                         <div>
                             <div class="ref-card-num">03 • КАБИНЕТ</div>
-                            <h5 class="fw-bold mb-2" style="color: #0f172a;">Личный кабинет абонента</h5>
-                            <p class="small mb-3" style="color: #334155; line-height: 1.6;">
+                            <h5 class="fw-bold mb-2">Личный кабинет абонента</h5>
+                            <p class="text-muted small mb-0" style="line-height: 1.6;">
                                 Создавайте заявки за минуту и отслеживайте этапы работы выездного инженера в реальном времени.
                             </p>
                         </div>
-                        <a href="<?= isset($_SESSION['id_employee']) ? 'client_requests.php' : 'login.php' ?>" class="fw-bold fs-6 text-decoration-none" style="color: #407dd8;">
-                            <?= isset($_SESSION['id_employee']) ? 'Перейти к моим заявкам →' : 'Войти в личный кабинет →' ?>
-                        </a>
+                        <div class="pt-4">
+                            <a href="client_requests.php" class="fw-bold text-decoration-none" style="color: #407dd8;">
+                                Войти в личный кабинет →
+                            </a>
+                        </div>
                     </div>
                 </div>
-            </div>
+
         </div>
 
         <!-- Основная реквизитно-информационная плашка подвала -->
