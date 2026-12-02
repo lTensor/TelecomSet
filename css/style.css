@@ -1,5 +1,5 @@
 /* ==========================================================================
-   1. ПОДКЛЮЧЕНИЕ ЛОКАЛЬНОГО ШРИФТА COMFORTAA ДЛЯ АБЗАЦЕВ И БАЗОВЫЕ НАСТРОЙКИ
+   1. ПОДКЛЮЧЕНИЕ ЛОКАЛЬНОГО ШРИФТА COMFORTAA И БАЗОВЫЕ НАСТРОЙКИ
    ========================================================================== */
 @font-face {
     font-family: 'Comfortaa';
@@ -9,20 +9,9 @@
     font-display: swap;
 }
 
-/* Основной интерфейс возвращаем в системный шрифт Bootstrap */
 :root {
     --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
-
-body {
-    font-family: var(--bs-body-font-family);
-}
-
-/* Шрифт Comfortaa применяется только к абзацам <p> */
-p {
-    font-family: 'Comfortaa', sans-serif !important;
-}
-
 
 html {
     scroll-behavior: smooth;
@@ -31,8 +20,13 @@ html {
 
 body,
 body.bg-light {
+    font-family: var(--bs-body-font-family);
     background-color: #f4f7fb !important;
     color: #1e293b;
+}
+
+p {
+    font-family: 'Comfortaa', sans-serif !important;
 }
 
 .container {
@@ -66,7 +60,7 @@ a {
     border-radius: 8px;
     padding: 6px 14px !important;
     margin-right: 4px;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .navbar.bg-primary .nav-link:hover,
@@ -79,7 +73,8 @@ a {
     color: #334155 !important;
 }
 
-.navbar.bg-primary .btn-outline-light {
+.navbar.bg-primary .btn-outline-light,
+.btn-logout-blue {
     background-color: #407dd8 !important;
     border: 1.5px solid #407dd8 !important;
     color: #ffffff !important;
@@ -89,22 +84,7 @@ a {
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.navbar.bg-primary .btn-outline-light:hover {
-    background-color: #3268ba !important;
-    border-color: #3268ba !important;
-    color: #ffffff !important;
-}
-
-.btn-logout-blue {
-    background-color: #407dd8 !important;
-    border: 1.5px solid #407dd8 !important;
-    color: #ffffff !important;
-    font-weight: 600;
-    border-radius: 8px;
-    padding: 6px 16px;
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
-}
-
+.navbar.bg-primary .btn-outline-light:hover,
 .btn-logout-blue:hover {
     background-color: #3268ba !important;
     border-color: #3268ba !important;
@@ -112,7 +92,7 @@ a {
 }
 
 /* ==========================================================================
-   3. БАЗОВЫЕ КАРТОЧКИ, КНОПКИ, ФОРМЫ, ТАБЛИЦЫ И КАПСУЛЫ (.badge)
+   3. БАЗОВЫЕ КАРТОЧКИ, КНОПКИ, ФОРМЫ, ТАБЛИЦЫ И ЗНАЧКИ (.badge)
    ========================================================================== */
 .card {
     background-color: #ffffff;
@@ -121,20 +101,15 @@ a {
     box-shadow: none !important;
 }
 
-.card-header {
-    background-color: #ffffff !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-    border-top-left-radius: 10px !important;
-    border-top-right-radius: 10px !important;
-    padding: 14px 20px;
-    color: #0f172a;
-    font-weight: 600;
-}
-
+.card-header,
 .card-header.bg-primary {
     background-color: #ffffff !important;
     color: #0f172a !important;
     border-bottom: 1.5px solid #334155 !important;
+    border-top-left-radius: 10px !important;
+    border-top-right-radius: 10px !important;
+    padding: 14px 20px;
+    font-weight: 600;
 }
 
 .card-header.bg-primary h4 {
@@ -192,6 +167,8 @@ textarea.form-control {
 
 .table {
     border-color: #cbd5e1 !important;
+    --bs-table-hover-bg: transparent;
+    --bs-table-accent-bg: transparent;
 }
 
 .table thead th {
@@ -209,51 +186,65 @@ textarea.form-control {
     vertical-align: middle;
 }
 
-.table td:nth-child(2),
-.table td:nth-child(3) {
-    white-space: nowrap;
-}
-
+/* Единые статичные значки (.badge) без сдвига и теней при наведении */
 .badge {
     border-radius: 20px !important;
     padding: 5px 12px !important;
     font-weight: 500 !important;
     font-size: 0.78rem !important;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    transform: none !important;
+    box-shadow: none !important;
+    transition: none !important;
     cursor: default;
 }
 
-.badge:hover {
-    transform: translateY(-2px);
-    box-shadow: 2px 2px 0 #407dd8 !important;
+.badge.bg-primary,
+.badge.bg-warning,
+.badge.bg-success,
+.badge.bg-secondary {
+    background-color: #eaf2fd !important;
+    color: #407dd8 !important;
+    border: 1.5px solid #93c5fd !important;
 }
 
-.badge.bg-primary {
+/* Всплывающее меню быстрой смены статуса в таблице заявок */
+.status-dropdown-menu {
+    min-width: 175px;
+    padding: 6px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12) !important;
     background-color: #ffffff !important;
-    border: 1.5px solid #407dd8 !important;
+}
+
+.status-dropdown-menu.show {
+    display: block !important;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 1060;
+}
+
+.status-dropdown-item {
+    border-radius: 8px !important;
+    padding: 7px 12px !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.status-dropdown-item:hover {
+    background-color: #eef4fc !important;
     color: #407dd8 !important;
 }
 
-.badge.bg-primary:hover {
-    background-color: #eaf2fd !important;
-}
-
-.badge.bg-warning {
-    background-color: #fef3c7 !important;
-    color: #b45309 !important;
-    border: 1px solid #f59e0b;
-}
-
-.badge.bg-success {
-    background-color: #dcfce7 !important;
-    color: #15803d !important;
-    border: 1px solid #22c55e;
-}
-
-.badge.bg-secondary {
-    background-color: #f1f5f9 !important;
-    color: #475569 !important;
-    border: 1px solid #94a3b8;
+.status-dropdown-item.active-status {
+    background-color: #f8fafc !important;
+    color: #407dd8 !important;
 }
 
 .badge-accent {
@@ -261,15 +252,9 @@ textarea.form-control {
     color: #ffffff !important;
     border: 1.5px solid #407dd8 !important;
     font-weight: 600;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     cursor: default;
 }
 
-.badge-accent:hover {
-    background-color: #3268ba !important;
-    transform: translateY(-2px);
-    box-shadow: 2px 2px #ffffff, 0.5px 0.5px 0 #407dd8 !important;
-}
 /* ==========================================================================
    4. ГЛАВНАЯ СТРАНИЦА: ПЛАШКИ, ТАРИФЫ И АНИМАЦИИ
    ========================================================================== */
@@ -428,7 +413,6 @@ textarea.form-control {
     font-style: normal;
 }
 
-/* Вводные абзацы под заголовками разделов: единый отступ 20px и наклон как на референсе */
 .screen-section h1 + p,
 .screen-section h2 + p,
 .screen-section-footer h2 + p {
@@ -684,8 +668,9 @@ textarea.form-control {
     color: #407dd8 !important;
     transform: translateY(-2px);
 }
+
 /* ==========================================================================
-   8. ВНУТРЕННИЕ СТРАНИЦЫ И ЛИЧНЫЙ КАБИНЕТ
+   8. ВНУТРЕННИЕ СТРАНИЦЫ, АВТОРИЗАЦИЯ И ЛИЧНЫЙ КАБИНЕТ
    ========================================================================== */
 .container .card {
     background-color: #ffffff;
@@ -699,6 +684,18 @@ textarea.form-control {
 .container .card:hover {
     border-color: #407dd8 !important;
     box-shadow: 4px 4px 0 #407dd8 !important;
+}
+
+/* Статичные карточки без синей тени при наведении (для таблиц и формы входа) */
+.container .card.no-card-hover:hover,
+.container .card.auth-card:hover {
+    border-color: #334155 !important;
+    box-shadow: none !important;
+}
+
+/* Чтобы внутренние таблицы не перекрывали скруглённые углы рамки карточки */
+.container .card.card-overflow-hidden {
+    overflow: hidden;
 }
 
 .container .card-header {
@@ -722,7 +719,8 @@ textarea.form-control {
     font-weight: 700;
 }
 
-.container .card-header.bg-primary small {
+.container .card-header.bg-primary small,
+.container .card-header.bg-primary p {
     color: #475569 !important;
 }
 
@@ -741,17 +739,131 @@ textarea.form-control {
     padding: 14px 16px;
 }
 
-.container .table tbody tr {
-    transition: background-color 0.15s ease;
-}
-
-.container .table tbody tr:hover {
-    background-color: #f4f7fb !important;
-}
-
 .container .table td {
     padding: 14px 16px;
     border-color: #e2e8f0 !important;
+}
+
+/* Кликабельная карточка клиента (ФИО + телефон) в таблице заявок */
+/* Восстановление скруглённых углов таблицы при открытом overflow для выпадающих меню */
+.container .card .table thead tr:first-child th:first-child {
+    border-top-left-radius: 10.5px;
+}
+
+.container .card .table thead tr:first-child th:last-child {
+    border-top-right-radius: 10.5px;
+}
+
+.container .card .table tbody tr:last-child td:first-child {
+    border-bottom-left-radius: 10.5px;
+}
+
+.container .card .table tbody tr:last-child td:last-child {
+    border-bottom-right-radius: 10.5px;
+}
+
+.container .card .table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+/* Акцентное выделение новых необработанных заявок в таблице */
+.container .table tbody tr.row-new-request td {
+    background-color: #f4f8fe !important;
+}
+
+.container .table tbody tr.row-new-request td:first-child {
+    box-shadow: inset 4px 0 0 #407dd8;
+    color: #407dd8 !important;
+}
+
+/* Эффект наведения на имя и телефон клиента (подъём вверх + фирменный синий) */
+.client-cell-link {
+    display: inline-block;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.client-cell-link:hover {
+    transform: translateY(-2px);
+}
+
+.client-cell-link:hover .client-name,
+.client-cell-link:hover .client-phone {
+    color: #407dd8 !important;
+}
+
+/* Кнопка быстрого копирования адреса в буфер обмена */
+.copy-address-btn {
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    padding: 2px 5px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.copy-address-btn:hover {
+    color: #407dd8;
+    background-color: #eef4fc;
+}
+
+.copy-address-btn.copied {
+    color: #15803d;
+    background-color: #dcfce7;
+}
+
+/* Интерактивный бейдж-кнопка статуса в едином фирменном стиле */
+.status-badge-btn {
+    border-radius: 20px !important;
+    padding: 5px 12px !important;
+    font-weight: 600 !important;
+    font-size: 0.78rem !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    background-color: #ffffff !important;
+    color: #334155 !important;
+    border: 1.5px solid #cbd5e1 !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.status-badge-btn:hover,
+.status-badge-btn:focus {
+    background-color: #eef4fc !important;
+    border-color: #407dd8 !important;
+    color: #407dd8 !important;
+}
+
+.status-badge-btn.status-new {
+    background-color: #eaf2fd !important;
+    color: #407dd8 !important;
+    border: 1.5px solid #93c5fd !important;
+}
+
+.status-badge-btn.status-work {
+    background-color: #fef3c7 !important;
+    color: #b45309 !important;
+    border: 1.5px solid #fcd34d !important;
+}
+
+.status-badge-btn.status-done {
+    background-color: #dcfce7 !important;
+    color: #15803d !important;
+    border: 1.5px solid #86efac !important;
+}
+
+.status-badge-btn.status-cancel {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+    border: 1.5px solid #cbd5e1 !important;
 }
 
 .container .form-label {
@@ -785,6 +897,37 @@ textarea.form-control {
     padding-top: 5px;
     padding-bottom: 5px;
     border-radius: 8px !important;
+}
+
+/* Ссылки в окне авторизации */
+.auth-link {
+    display: inline-block;
+    color: #407dd8 !important;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.auth-link:hover {
+    color: #2558a8 !important;
+    transform: translateY(-1px);
+}
+
+/* Плашки фильтрации статусов в панели специалиста */
+.filter-tab-pill {
+    background-color: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    color: #334155 !important;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.filter-tab-pill:hover {
+    background-color: #eef4fc;
+    border-color: #407dd8;
+    color: #407dd8 !important;
 }
 
 /* Единый голубой контейнер для кнопки и поля ввода контактов в профиле */
@@ -988,24 +1131,4 @@ textarea.form-control {
 
 .cal-day.empty {
     cursor: default;
-}
-
-/* Карточка входа/регистрации без синей тени при наведении */
-.container .card.auth-card:hover {
-    border-color: #334155 !important;
-    box-shadow: none !important;
-}
-
-/* Плавный эффект наведения на ссылки в окне авторизации */
-.auth-link {
-    display: inline-block;
-    color: #407dd8 !important;
-    font-weight: 600;
-    text-decoration: none;
-    transition: color 0.2s ease, transform 0.2s ease;
-}
-
-.auth-link:hover {
-    color: #2558a8 !important;
-    transform: translateY(-1px);
 }

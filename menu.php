@@ -9,7 +9,7 @@ $role = $_SESSION['role'] ?? 'guest';
 
 $role_names = [
     'admin'    => 'Администратор',
-    'engineer' => 'Монтажник'
+    'engineer' => 'Инженер'
 ];
 $role_label = $role_names[$role] ?? 'Сотрудник';
 ?>
@@ -25,15 +25,15 @@ $role_label = $role_names[$role] ?? 'Сотрудник';
         
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto ms-lg-3">
-                <?php if ($is_logged_in && $role !== 'client'): ?>
-                    <!-- Меню для сотрудников -->
+                <?php if ($is_logged_in && $role === 'admin'): ?>
+                    <!-- Меню только для администратора -->
                     <li class="nav-item">
                         <a class="nav-link <?= $current_page === 'index.php' ? 'active' : '' ?>" href="index.php">Заявки</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link <?= $current_page === 'clients.php' ? 'active' : '' ?>" href="clients.php">Клиенты</a>
                     </li>
-                <?php else: ?>
+                <?php elseif (!$is_logged_in || $role === 'client'): ?>
                     <!-- Якорные ссылки для гостей и клиентов на разделы главной страницы -->
                     <li class="nav-item">
                         <a class="nav-link" href="client_portal.php#how-it-works">Как проходит подключение</a>
@@ -47,7 +47,7 @@ $role_label = $role_names[$role] ?? 'Сотрудник';
             <div class="d-flex align-items-center">
                 <?php if (!$is_logged_in): ?>
                     <a href="login.php" class="btn btn-outline-light btn-sm px-3">Войти / Регистрация</a>
-                                <?php elseif ($role === 'client'): ?>
+                <?php elseif ($role === 'client'): ?>
                     <a href="client_requests.php" class="me-3 text-decoration-none" title="Перейти в профиль и мои заявки" 
                        style="color: #407dd8; font-size: 22px; font-weight: 600;">
                         <?= htmlspecialchars($_SESSION['fio'] ?? 'Пользователь') ?>
