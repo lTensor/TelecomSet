@@ -3,7 +3,7 @@ require 'auth.php';
 require 'db.php';
 
 if (($_SESSION['role'] ?? '') !== 'client') {
-    header('Location: index.php');
+    header('Location: ' . BASE_URL . '/engineer/requests');
     exit;
 }
 
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $req = $pdo->prepare("INSERT INTO requests (id_client, id_tariff, desired_date, comment, status) VALUES (?, ?, ?, ?, 'Новая')");
         $req->execute([$id_client, $id_tariff, $desired_date, $comment]);
 
-        header('Location: client_requests.php?created=1');
+        header('Location: ' . BASE_URL . '/client/requests?created=1');
         exit;
     }
 }
@@ -53,8 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <title>Оформление заявки — ТелекомСеть</title>
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
 </head>
 <body class="bg-light">
 <?php require 'menu.php'; ?>
@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <span>Оформление заявки на подключение</span>
-                    <a href="client_portal.php" class="btn btn-sm btn-outline-secondary">← К выбору тарифа</a>
+                    <a href="<?= BASE_URL ?>/client" class="btn btn-sm btn-outline-secondary">← К выбору тарифа</a>
                 </div>
                 <div class="card-body p-4">
                     <?php if ($error): ?>
@@ -180,7 +180,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </div>
 </div>
-<script src="js/bootstrap.bundle.min.js"></script>
+<script src="<?= BASE_URL ?>/js/bootstrap.bundle.min.js"></script>
 <script>
     window.addEventListener('pageshow', function (event) {
         if (event.persisted) {

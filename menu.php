@@ -15,7 +15,7 @@ $role_label = $role_names[$role] ?? 'Сотрудник';
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="<?= ($is_logged_in && $role !== 'client') ? 'index.php' : 'client_portal.php' ?>">
+        <a class="navbar-brand fw-bold" href="<?= BASE_URL . (($is_logged_in && $role !== 'client') ? '/engineer/requests' : '/client') ?>">
             ТелекомСеть | Онлайн-сервис
         </a>
         
@@ -27,55 +27,53 @@ $role_label = $role_names[$role] ?? 'Сотрудник';
             <ul class="navbar-nav me-auto ms-lg-3">
                 <?php if ($is_logged_in && $role === 'engineer'): ?>
                     <li class="nav-item">
-                        <a class="nav-link <?= $current_page === 'guide.php' ? 'active' : '' ?>" href="guide.php">Инструкция</a>
+                        <a class="nav-link <?= $current_page === 'guide.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/engineer/guide">Инструкция</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= $current_page === 'index.php' ? 'active' : '' ?>" href="index.php">Заявки</a>
+                        <a class="nav-link <?= $current_page === 'index.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/engineer/requests">Заявки</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= $current_page === 'logs.php' ? 'active' : '' ?>" href="logs.php">Журнал изменений</a>
+                        <a class="nav-link <?= $current_page === 'logs.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/engineer/logs">Журнал изменений</a>
                     </li>
                 <?php elseif ($is_logged_in && $role === 'admin'): ?>
-                    <!-- Меню для администратора -->
                     <li class="nav-item">
-                        <a class="nav-link <?= $current_page === 'index.php' ? 'active' : '' ?>" href="index.php">Заявки</a>
+                        <a class="nav-link <?= $current_page === 'index.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/engineer/requests">Заявки</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= $current_page === 'clients.php' ? 'active' : '' ?>" href="clients.php">Клиенты</a>
+                        <a class="nav-link <?= $current_page === 'clients.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/clients">Клиенты</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= $current_page === 'logs.php' ? 'active' : '' ?>" href="logs.php">Журнал изменений</a>
+                        <a class="nav-link <?= $current_page === 'logs.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/engineer/logs">Журнал изменений</a>
                     </li>
                 <?php elseif (!$is_logged_in || $role === 'client'): ?>
-                    <!-- Якорные ссылки для гостей и клиентов на разделы главной страницы -->
                     <li class="nav-item">
-                        <a class="nav-link" href="client_portal.php#how-it-works">Как проходит подключение</a>
+                        <a class="nav-link" href="<?= BASE_URL ?>/client#how-it-works">Как проходит подключение</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="client_portal.php#contacts">Контакты</a>
+                        <a class="nav-link" href="<?= BASE_URL ?>/client#contacts">Контакты</a>
                     </li>
                 <?php endif; ?>
             </ul>
             
             <div class="d-flex align-items-center">
                 <?php if (!$is_logged_in): ?>
-                    <a href="login.php" class="btn btn-outline-light btn-sm px-3">Войти / Регистрация</a>
+                    <a href="<?= BASE_URL ?>/login" class="btn btn-outline-light btn-sm px-3">Войти / Регистрация</a>
                 <?php elseif ($role === 'client'): ?>
-                    <a href="client_requests.php" class="me-3 text-decoration-none" title="Перейти в профиль и мои заявки" 
+                    <a href="<?= BASE_URL ?>/client/requests" class="me-3 text-decoration-none" title="Перейти в профиль и мои заявки" 
                        style="color: #407dd8; font-size: 22px; font-weight: 600;">
                         <?= htmlspecialchars($_SESSION['fio'] ?? 'Пользователь') ?>
                     </a>
-                    <a href="logout.php" class="btn btn-logout-blue btn-sm px-3" 
+                    <a href="<?= BASE_URL ?>/logout" class="btn btn-logout-blue btn-sm px-3" 
                        onclick="return confirm('Вы действительно хотите выйти из аккаунта?');">Выход</a>
                 <?php else: ?>
                     <span class="me-3" style="color: #407dd8; font-size: 22px; font-weight: 600;">
                         <?= htmlspecialchars($_SESSION['fio'] ?? 'Пользователь') ?> (<?= $role_label ?>)
                     </span>
-                    <a href="logout.php" class="btn btn-logout-blue btn-sm px-3" 
+                    <a href="<?= BASE_URL ?>/logout" class="btn btn-logout-blue btn-sm px-3" 
                        onclick="return confirm('Вы действительно хотите выйти из аккаунта?');">Выход</a>
                 <?php endif; ?>
             </div>
         </div>
     </div>
 </nav>
-<script src="js/validation.js"></script>
+<script src="<?= BASE_URL ?>/js/validation.js"></script>

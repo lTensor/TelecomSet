@@ -1,13 +1,11 @@
 <?php
 require 'db.php';
 
-// Если зашёл сотрудник (админ или монтажник), отправляем его в панель управления заявками
 if (isset($_SESSION['id_employee']) && ($_SESSION['role'] ?? '') !== 'client') {
-    header('Location: index.php');
+    header('Location: ' . BASE_URL . '/engineer/requests');
     exit;
 }
 
-// Загружаем 3 основных тарифа (Эконом, Комфорт, Престиж)
 $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER BY price ASC")->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
@@ -15,8 +13,8 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
 <head>
     <meta charset="UTF-8">
     <title>Главная — ТелекомСеть</title>
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
 
@@ -117,7 +115,7 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
                             </p>
                         </div>
 
-                        <a href="client_order.php?tariff=<?= $t['id_tariff'] ?>" class="btn btn-primary w-100 py-2">
+                        <a href="<?= BASE_URL ?>/client/order?tariff=<?= $t['id_tariff'] ?>" class="btn btn-primary w-100 py-2">
                             Оформить подключение
                         </a>
                     </div>
@@ -129,14 +127,14 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
         <div class="ref-cta-banner">
             <div class="row align-items-center">
                 <div class="col-md-8">
-                    <a href="client_order.php" class="ref-cta-tag text-decoration-none">[ БЫСТРАЯ ЗАЯВКА ]</a>
+                    <a href="<?= BASE_URL ?>/client/order" class="ref-cta-tag text-decoration-none">[ БЫСТРАЯ ЗАЯВКА ]</a>
                     <h4 class="fw-bold mb-1" style="color: #0f172a;">Не знаете, какой тариф подойдёт для вашего дома?</h4>
                     <p class="mb-0 text-muted small">
                         Оставьте заявку онлайн — специалист свяжется с вами за 15 минут и подберёт оптимальную скорость.
                     </p>
                 </div>
                 <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                    <a href="client_order.php" class="btn btn-primary px-4 py-2">Оставить заявку</a>
+                    <a href="<?= BASE_URL ?>/client/order" class="btn btn-primary px-4 py-2">Оставить заявку</a>
                 </div>
             </div>
         </div>
@@ -228,7 +226,7 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
         </div>
         <div class="stage-flow-bar d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
-                <a href="client_order.php" class="stage-flow-link">Онлайн-заявка</a>
+                <a href="<?= BASE_URL ?>/client/order" class="stage-flow-link">Онлайн-заявка</a>
                 <span class="stage-flow-arrow">→</span>
                 <span class="stage-flow-item">Проверка дома</span>
                 <span class="stage-flow-arrow">→</span>
@@ -238,7 +236,7 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
                 <span class="stage-flow-arrow">→</span>
                 <span class="stage-flow-item">Настройка Wi-Fi и старт</span>
             </div>
-            <a href="client_order.php" class="btn btn-primary btn-sm px-3">Оформить сейчас ↗</a>
+            <a href="<?= BASE_URL ?>/client/order" class="btn btn-primary btn-sm px-3">Оформить сейчас ↗</a>
         </div>
 
         <!-- Часто задаваемые вопросы (внутри этого же экрана без разделителя) -->
@@ -330,7 +328,7 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-                <a href="client_order.php" class="btn btn-primary px-4 py-2 fw-semibold">Оформить заявку онлайн ↗</a>
+                <a href="<?= BASE_URL ?>/client/order" class="btn btn-primary px-4 py-2 fw-semibold">Оформить заявку онлайн ↗</a>
             </div>
         </div>
 
@@ -380,7 +378,7 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
                             </p>
                         </div>
                         <div class="pt-4">
-                            <a href="client_requests.php" class="fw-bold text-decoration-none" style="color: #407dd8;">
+                            <a href="<?= BASE_URL ?>/client/requests" class="fw-bold text-decoration-none" style="color: #407dd8;">
                                 Войти в личный кабинет →
                             </a>
                         </div>
@@ -428,7 +426,7 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
                     <div class="ref-footer-val">Круглосуточная помощь по выбору скорости и оборудования</div>
                     <div class="ref-footer-title">Личный кабинет</div>
                     <div class="ref-footer-val">
-                        <a href="client_order.php" class="text-decoration-none" style="color: #407dd8;">Оформить заявку онлайн →</a>
+                        <a href="<?= BASE_URL ?>/client/order" class="text-decoration-none" style="color: #407dd8;">Оформить заявку онлайн →</a>
                     </div>
                 </div>
             </div>
@@ -440,8 +438,8 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
             <span>© 2026 «ТелекомСеть»</span>
             <a href="#tariffs" class="text-muted text-decoration-none">Тарифные планы</a>
             <a href="#how-it-works" class="text-muted text-decoration-none">Этапы подключения</a>
-            <a href="client_order.php" class="text-muted text-decoration-none">Заявка на подключение</a>
-            <a href="login.php" class="text-muted text-decoration-none">Вход в личный кабинет</a>
+            <a href="<?= BASE_URL ?>/client/order" class="text-muted text-decoration-none">Заявка на подключение</a>
+            <a href="<?= BASE_URL ?>/login" class="text-muted text-decoration-none">Вход в личный кабинет</a>
         </div>
     </div>
 </footer>

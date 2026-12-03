@@ -2,7 +2,7 @@
 require 'db.php';
 
 if (isset($_SESSION['id_employee'])) {
-    header('Location: ' . ($_SESSION['role'] === 'client' ? 'client_portal.php' : 'index.php'));
+    header('Location: ' . BASE_URL . ($_SESSION['role'] === 'client' ? '/client' : '/engineer/requests'));
     exit;
 }
 
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['fio'] = $user['fio'];
                 $_SESSION['role'] = $user['role'];
 
-                header('Location: ' . ($user['role'] === 'client' ? 'client_portal.php' : 'index.php'));
+                header('Location: ' . BASE_URL . ($user['role'] === 'client' ? '/client' : '/engineer/requests'));
                 exit;
             }
 
@@ -68,8 +68,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Вход в систему — ТелекомСеть</title>
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
 </head>
 <body class="bg-light">
 
@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="card auth-card">
                 <div class="card-header bg-primary py-3 d-flex justify-content-between align-items-center">
                     <h4 class="mb-0">ТелекомСеть</h4>
-                    <a href="client_portal.php" class="btn btn-primary btn-sm px-3">На главную</a>
+                    <a href="<?= BASE_URL ?>/client" class="btn btn-primary btn-sm px-3">На главную</a>
                 </div>
                 <div class="card-body p-4">
 
@@ -175,6 +175,6 @@ function togglePassword(inputId, btn) {
     btn.style.color = isHidden ? '#407dd8' : '';
 }
 </script>
-<script src="js/validation.js"></script>
+<script src="<?= BASE_URL ?>/js/validation.js"></script>
 </body>
 </html>

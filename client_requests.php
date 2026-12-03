@@ -2,7 +2,7 @@
 require 'db.php';
 
 if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') !== 'client') {
-    header('Location: login.php');
+    header('Location: ' . BASE_URL . '/login');
     exit;
 }
 
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_request_id']) 
         $stmt_log->execute([$cancel_id, $actor_name, 'Статус изменён: «Новая» → «Отменена» (отменено клиентом)']);
 
         $_SESSION['flash_canceled'] = true;
-        header('Location: client_requests.php');
+        header('Location: ' . BASE_URL . '/client/requests');
         exit;
     }
 }
@@ -73,8 +73,8 @@ $display_address = $client_record['address'] ?? 'Указывается при �
 <head>
     <meta charset="UTF-8">
     <title>Личный кабинет — ТелекомСеть</title>
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
 
@@ -87,7 +87,7 @@ $display_address = $client_record['address'] ?? 'Указывается при �
             <h6 class="fw-semibold mb-1" style="color: #407dd8;">Личный кабинет абонента</h6>
             <h3 class="fw-bold mb-0" style="color: #0f172a;">Управление профилем и заявками</h3>
         </div>
-        <a href="client_portal.php" class="btn btn-outline-secondary btn-sm bg-white px-3">← Вернуться на главную</a>
+        <a href="<?= BASE_URL ?>/client" class="btn btn-outline-secondary btn-sm bg-white px-3">← Вернуться на главную</a>
     </div>
 
     <!-- Основная сетка во всю оставшуюся высоту экрана -->
@@ -160,7 +160,7 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                     </div>
 
                     <div class="pt-4">
-                        <a href="client_order.php" class="btn btn-primary w-100 py-2">
+                        <a href="<?= BASE_URL ?>/client/order" class="btn btn-primary w-100 py-2">
                             + Новая заявка
                         </a>
                     </div>
@@ -200,7 +200,7 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                             <p class="text-muted mb-4 mx-auto" style="max-width: 480px;">
                                 Выберите подходящий тариф на главной странице или оформите заявку онлайн за 1 минуту — специалист свяжется с вами через 15 минут.
                             </p>
-                            <a href="client_order.php" class="btn btn-primary px-4 py-2">Оформить первую заявку</a>
+                            <a href="<?= BASE_URL ?>/client/order" class="btn btn-primary px-4 py-2">Оформить первую заявку</a>
                         </div>
                     <?php else: ?>
                         <div class="table-responsive w-100 mb-auto">

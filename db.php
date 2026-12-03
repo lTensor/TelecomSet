@@ -19,6 +19,14 @@ if (session_status() === PHP_SESSION_NONE) {
 
     session_start();
 }
+
+$doc_root = rtrim(str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+$app_root = rtrim(str_replace('\\', '/', __DIR__), '/');
+$base_url = ($doc_root !== '' && strpos($app_root, $doc_root) === 0)
+    ? substr($app_root, strlen($doc_root))
+    : '';
+define('BASE_URL', $base_url);
+
 $dbname = 'internet_service';
 $user = 'root';
 

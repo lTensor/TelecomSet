@@ -2,7 +2,7 @@
 require 'db.php';
 
 if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') === 'client') {
-    header('Location: client_portal.php');
+    header('Location: ' . BASE_URL . '/client');
     exit;
 }
 
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_client_cancel
 
     $return_tab = trim($_POST['return_tab'] ?? '');
     $redirect_query = $return_tab !== '' ? '?status=' . urlencode($return_tab) : '';
-    header('Location: index.php' . $redirect_query);
+    header('Location: ' . BASE_URL . '/engineer/requests' . $redirect_query);
     exit;
 }
 
@@ -112,8 +112,8 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <meta charset="UTF-8">
     <title>Заявки на подключение — ТелекомСеть</title>
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
 </head>
 <body class="bg-light">
 
@@ -427,7 +427,8 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     btn.classList.toggle('active', btn.dataset.tab === activeTab);
                 });
 
-                const newUrl = activeTab === 'processed' ? 'index.php' : `index.php?status=${encodeURIComponent(activeTab)}`;
+                const baseRequestsUrl = '<?= BASE_URL ?>/engineer/requests';
+                const newUrl = activeTab === 'processed' ? baseRequestsUrl : `${baseRequestsUrl}?status=${encodeURIComponent(activeTab)}`;
                 window.history.replaceState({}, '', newUrl);
                 document.querySelectorAll('.status-change-form input[name="return_tab"]').forEach(inp => {
                     inp.value = activeTab;

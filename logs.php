@@ -2,7 +2,7 @@
 require 'db.php';
 
 if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') === 'client') {
-    header('Location: client_portal.php');
+    header('Location: ' . BASE_URL . '/client');
     exit;
 }
 
@@ -29,8 +29,8 @@ $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <meta charset="UTF-8">
     <title>Журнал изменений — ТелекомСеть</title>
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
 </head>
 <body class="bg-light">
 

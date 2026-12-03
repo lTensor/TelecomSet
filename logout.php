@@ -18,6 +18,6 @@ if (ini_get('session.use_cookies')) {
 
 session_destroy();
 
-header('Location: client_portal.php');
+header('Location: ' . BASE_URL . '/client');
 exit;
 ?>
