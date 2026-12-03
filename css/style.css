@@ -20,14 +20,18 @@ html {
 
 body,
 body.bg-light {
-    font-family: var(--bs-body-font-family);
+    font-family: var(--bs-body-font-family) !important;
     background-color: #f4f7fb !important;
     color: #1e293b;
 }
 
-p {
+p,
+.guide-text,
+.guide-content ul,
+.guide-content .small.text-muted {
     font-family: 'Comfortaa', sans-serif !important;
 }
+
 
 .container {
     width: 100% !important;
@@ -855,6 +859,30 @@ textarea.form-control {
     background-color: #eef4fc !important;
     border-color: #407dd8 !important;
     color: #407dd8 !important;
+}
+
+/* Кнопка подтверждения отмены клиента (фиксированная ширина исключает сдвиг таблицы) */
+.confirm-cancel-btn {
+    min-width: 118px;
+    justify-content: center;
+}
+
+.confirm-cancel-btn .hover-text {
+    display: none;
+}
+
+.confirm-cancel-btn:hover {
+    background-color: #407dd8 !important;
+    border-color: #407dd8 !important;
+    color: #ffffff !important;
+}
+
+.confirm-cancel-btn:hover .default-text {
+    display: none;
+}
+
+.confirm-cancel-btn:hover .hover-text {
+    display: inline;
 }
 
 .container .form-label {

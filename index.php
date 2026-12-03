@@ -1,8 +1,6 @@
 <?php
-session_start();
 require 'db.php';
 
-// Гостей и клиентов отправляем на публичную главную страницу с тарифами
 if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') === 'client') {
     header('Location: client_portal.php');
     exit;
@@ -10,16 +8,20 @@ if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') === 'client') 
 
 $role = $_SESSION['role'] ?? 'engineer';
 
-// Быстрая смена статуса заявки в 1 клик
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_id'], $_POST['new_status'])) {
-    $quick_id = (int)$_POST['quick_id'];
-    $new_status = trim($_POST['new_status']);
-    $allowed_statuses = ['Новая', 'В работе', 'Подключено', 'Отменена'];
+// 1. Подтверждение инженером отмены заявки клиентом (перенос из «Необработанных» в «Обработанные»)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_client_cancel_id'])) {
+    $confirm_id = (int)$_POST['confirm_client_cancel_id'];
+    if ($confirm_id > 0) {
+        $upd = $pdo->prepare("UPDATE requests SET is_processed = 1 WHERE id_request = ? AND status = 'Отменена' AND canceled_by = 'client' AND is_processed = 0");
+        $upd->execute([$confirm_id]);
 
-    if ($quick_id > 0 && in_array($new_status, $allowed_statuses, true)) {
-        $upd = $pdo->prepare("UPDATE requests SET status = ? WHERE id_request = ?");
-        $upd->execute([$new_status, $quick_id]);
-        $_SESSION['flash_status'] = "Статус заявки №{$quick_id} обновлён на «{$new_status}».";
+        if ($upd->rowCount() > 0) {
+            $actor_name = $_SESSION['fio'] ?? 'Сотрудник';
+            $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, ?, ?)");
+            $stmt_log->execute([$confirm_id, $actor_name, $role, "Отмена заявки клиентом подтверждена специалистом"]);
+
+            $_SESSION['flash_status'] = "Отмена заявки №{$confirm_id} подтверждена и перенесена в «Подтверждённые».";
+        }
     }
 
     $return_tab = trim($_POST['return_tab'] ?? '');
@@ -28,32 +30,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_id'], $_POST['n
     exit;
 }
 
-// Получаем параметры поиска и фильтрации из адресной строки (GET)
+// 2. Быстрая смена статуса заявки в 1 клик + запись в журнал изменений
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_id'], $_POST['new_status'])) {
+    $quick_id = (int)$_POST['quick_id'];
+    $new_status = trim($_POST['new_status']);
+    $allowed_statuses = ['Новая', 'В работе', 'Подключено', 'Отменена'];
+
+    if ($quick_id > 0 && in_array($new_status, $allowed_statuses, true)) {
+        $curr_stmt = $pdo->prepare("SELECT status FROM requests WHERE id_request = ? LIMIT 1");
+        $curr_stmt->execute([$quick_id]);
+        $old_status = $curr_stmt->fetchColumn();
+
+        if ($old_status !== false && $old_status !== $new_status) {
+            $canceled_by = ($new_status === 'Отменена') ? 'staff' : null;
+            $upd = $pdo->prepare("UPDATE requests SET status = ?, is_processed = 1, canceled_by = ? WHERE id_request = ?");
+            $upd->execute([$new_status, $canceled_by, $quick_id]);
+
+            $actor_name = $_SESSION['fio'] ?? 'Сотрудник';
+            $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, ?, ?)");
+            $stmt_log->execute([$quick_id, $actor_name, $role, "Статус изменён: «{$old_status}» -> «{$new_status}»"]);
+
+            $_SESSION['flash_status'] = "Статус заявки №{$quick_id} обновлён на «{$new_status}».";
+        }
+    }
+
+    $return_tab = trim($_POST['return_tab'] ?? '');
+    $redirect_query = $return_tab !== '' ? '?status=' . urlencode($return_tab) : '';
+    header('Location: index.php' . $redirect_query);
+    exit;
+}
+
 $search = trim($_GET['search'] ?? '');
 $status_filter = trim($_GET['status'] ?? '');
 
-// Подсчитываем количество заявок по каждому статусу для плашек-фильтров
-$counts_stmt = $pdo->query("SELECT status, COUNT(*) AS cnt FROM requests GROUP BY status");
-$status_counts = [
-    'Новая'      => 0,
-    'В работе'   => 0,
-    'Подключено' => 0,
-    'Отменена'   => 0
-];
-$total_count = 0;
-foreach ($counts_stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-    $st = $row['status'];
-    $cnt = (int)$row['cnt'];
-    if (isset($status_counts[$st])) {
-        $status_counts[$st] = $cnt;
-    }
-    $total_count += $cnt;
-}
+$counts_stmt = $pdo->query("
+    SELECT
+        SUM(CASE WHEN status = 'Новая' OR (status = 'Отменена' AND is_processed = 0) THEN 1 ELSE 0 END) AS unprocessed_cnt,
+        SUM(CASE WHEN status = 'В работе' OR status = 'Подключено' OR (status = 'Отменена' AND is_processed = 1 AND (canceled_by IS NULL OR canceled_by = 'staff')) THEN 1 ELSE 0 END) AS processed_cnt,
+        SUM(CASE WHEN status = 'Отменена' AND canceled_by = 'client' AND is_processed = 1 THEN 1 ELSE 0 END) AS confirmed_cnt
+    FROM requests
+");
+$counts_row = $counts_stmt->fetch(PDO::FETCH_ASSOC);
+$unprocessed_total = (int)($counts_row['unprocessed_cnt'] ?? 0);
+$processed_total   = (int)($counts_row['processed_cnt'] ?? 0);
+$confirmed_total   = (int)($counts_row['confirmed_cnt'] ?? 0);
 
-// Базовый SQL-запрос: подтягиваем также E-mail клиента и количество его заявок для модальной карточки
-$sql = "SELECT r.id_request, r.date_create, r.desired_date, r.comment, r.status,
+$sql = "SELECT r.id_request, r.date_create, r.desired_date, r.comment, r.status, r.is_processed, r.canceled_by,
                c.id_client, c.fio AS client_fio, c.address, c.phone, c.email,
-               (SELECT COUNT(*) FROM requests r2 WHERE r2.id_client = c.id_client) AS client_orders_count,
                t.title AS tariff_title, t.speed, t.price
         FROM requests r
         JOIN clients c ON r.id_client = c.id_client
@@ -69,12 +92,13 @@ if ($search !== '') {
     $params[] = "%$search%";
 }
 
-// Умная сортировка: сначала Новые, затем В работе, ниже Подключено и Отменена
-$sql .= " ORDER BY CASE r.status
-            WHEN 'Новая' THEN 1
-            WHEN 'В работе' THEN 2
-            WHEN 'Подключено' THEN 3
-            ELSE 4
+$sql .= " ORDER BY CASE
+            WHEN r.status = 'Новая' THEN 1
+            WHEN r.status = 'Отменена' AND r.canceled_by = 'client' AND r.is_processed = 0 THEN 2
+            WHEN r.status = 'В работе' THEN 3
+            WHEN r.status = 'Подключено' THEN 4
+            WHEN r.status = 'Отменена' AND r.canceled_by = 'client' THEN 6
+            ELSE 5
           END ASC, r.desired_date ASC, r.id_request DESC";
 
 $stmt = $pdo->prepare($sql);
@@ -110,17 +134,15 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
         <?php unset($_SESSION['flash_status']); ?>
     <?php endif; ?>
-    <!-- Панель фильтров-счётчиков и мгновенного поиска -->
+
     <div class="card no-card-hover mb-4">
         <div class="card-body p-3">
-                       <!-- Кликабельные плашки-счётчики разделов + История заявок справа -->
             <div class="d-flex flex-wrap align-items-center gap-2 mb-3" id="statusFilterTabs">
                 <?php
-                    $processed_total = $status_counts['В работе'] + $status_counts['Подключено'] + $status_counts['Отменена'];
                     $tabs = [
-                        'unprocessed' => ['label' => 'Необработанные', 'count' => $status_counts['Новая']],
+                        'unprocessed' => ['label' => 'Необработанные', 'count' => $unprocessed_total],
                         'processed'   => ['label' => 'Обработанные',   'count' => $processed_total],
-                        'confirmed'   => ['label' => 'Подтверждённые', 'count' => 0],
+                        'confirmed'   => ['label' => 'Подтверждённые', 'count' => $confirmed_total],
                     ];
                 ?>
                 <?php foreach ($tabs as $val => $info): ?>
@@ -146,7 +168,6 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 </button>
             </div>
 
-            <!-- Строка мгновенного поиска (без кнопок «Найти» и «Сброс») -->
             <div class="position-relative">
                 <input type="text" id="liveSearchInput" class="form-control pe-5"
                        placeholder="Поиск по ФИО клиента, телефону или адресу подключения..."
@@ -159,8 +180,6 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </div>
     </div>
-
-     <!-- Таблица заявок -->
     <div class="card no-card-hover">
         <div class="card-body p-0">
             <?php if (empty($requests)): ?>
@@ -184,21 +203,28 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <tbody>
                             <?php foreach ($requests as $r): ?>
                                 <?php
-                                    $is_finished = in_array($r['status'], ['Подключено', 'Отменена'], true);
-                                    $status_classes = [
-                                        'Новая'      => 'status-new',
-                                        'В работе'   => 'status-work',
-                                        'Подключено' => 'status-done',
-                                        'Отменена'   => 'status-cancel'
-                                    ];
-                                    $btn_status_class = $status_classes[$r['status']] ?? 'status-new';
+                                    $is_client_cancel_unconfirmed = ($r['status'] === 'Отменена' && $r['canceled_by'] === 'client' && (int)$r['is_processed'] === 0);
+                                    $is_client_cancel_confirmed   = ($r['status'] === 'Отменена' && $r['canceled_by'] === 'client' && (int)$r['is_processed'] === 1);
+                                    $is_unprocessed = ($r['status'] === 'Новая' || $is_client_cancel_unconfirmed);
+
+                                    $available_transitions = [];
+                                    if ($r['status'] === 'Новая') {
+                                        $available_transitions = ['В работе'];
+                                    } elseif ($r['status'] === 'В работе') {
+                                        $available_transitions = ['Подключено', 'Отменена'];
+                                    } elseif ($r['status'] === 'Подключено' || ($r['status'] === 'Отменена' && !$is_client_cancel_confirmed)) {
+                                        $available_transitions = ['В работе'];
+                                    }
                                 ?>
-                                <tr data-status="<?= htmlspecialchars($r['status']) ?>" class="<?= $r['status'] === 'Новая' ? 'row-new-request' : '' ?>">
+                                <tr data-status="<?= htmlspecialchars($r['status']) ?>"
+                                    data-processed="<?= (int)$r['is_processed'] ?>"
+                                    data-canceled-by="<?= htmlspecialchars($r['canceled_by'] ?? '') ?>"
+                                    class="<?= $is_unprocessed ? 'row-new-request' : '' ?>">
                                     <td class="fw-bold px-2 ps-3">#<?= (int)$r['id_request'] ?></td>
                                     <td class="px-2" style="white-space: normal;">
                                         <a href="edit.php?id=<?= (int)$r['id_request'] ?>"
                                            class="client-cell-link"
-                                           title="Открыть и изменить заявку №<?= (int)$r['id_request'] ?>">
+                                           title="Открыть карточку заявки №<?= (int)$r['id_request'] ?>">
                                             <div class="fw-bold text-dark client-name"><?= htmlspecialchars($r['client_fio']) ?></div>
                                             <div class="small text-muted client-phone"><?= htmlspecialchars($r['phone']) ?></div>
                                         </a>
@@ -221,23 +247,24 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <div class="small mt-1" style="color: #407dd8;">Комментарий: <?= htmlspecialchars($r['comment']) ?></div>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="px-2 text-nowrap">
+                                                                        <td class="px-2 text-nowrap">
                                         <div class="fw-semibold text-dark"><?= htmlspecialchars($r['tariff_title']) ?></div>
                                         <div class="small text-muted"><?= (int)$r['speed'] ?> Мбит/с • <?= number_format($r['price'], 0, '', ' ') ?> ₽</div>
                                     </td>
                                     <td class="px-2 text-nowrap"><?= date('d.m.Y', strtotime($r['desired_date'])) ?></td>
-                                                                        <td class="px-2 pe-3 text-nowrap <?= $role === 'admin' ? '' : 'text-end' ?>">
-                                        <?php
-                                            $available_transitions = [];
-                                            if ($r['status'] === 'Новая') {
-                                                $available_transitions = ['В работе'];
-                                            } elseif ($r['status'] === 'В работе') {
-                                                $available_transitions = ['Подключено', 'Отменена'];
-                                            } elseif ($r['status'] === 'Подключено' || $r['status'] === 'Отменена') {
-                                                $available_transitions = ['В работе'];
-                                            }
-                                        ?>
-                                        <?php if (!empty($available_transitions)): ?>
+                                    <td class="px-2 pe-3 text-nowrap <?= $role === 'admin' ? '' : 'text-end' ?>">
+                                        <?php if ($is_client_cancel_unconfirmed): ?>
+                                            <form method="POST" class="m-0 d-inline status-change-form">
+                                                <input type="hidden" name="confirm_client_cancel_id" value="<?= (int)$r['id_request'] ?>">
+                                                <input type="hidden" name="return_tab" value="<?= htmlspecialchars($status_filter) ?>">
+                                                <button type="submit" class="btn status-badge-btn confirm-cancel-btn" title="Подтвердить отмену заявки клиентом">
+                                                    <span class="default-text">Отменена</span>
+                                                    <span class="hover-text">Подтвердить?</span>
+                                                </button>
+                                            </form>
+                                        <?php elseif ($is_client_cancel_confirmed): ?>
+                                            <span class="badge bg-secondary">Отменена</span>
+                                        <?php elseif (!empty($available_transitions)): ?>
                                             <div class="position-relative d-inline-block status-picker">
                                                 <button type="button"
                                                         class="btn status-badge-btn dropdown-toggle status-picker-btn"
@@ -263,7 +290,6 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <span class="badge bg-secondary"><?= htmlspecialchars($r['status']) ?></span>
                                         <?php endif; ?>
                                     </td>
-
                                     <?php if ($role === 'admin'): ?>
                                         <td class="px-2 pe-3 text-end">
                                             <a href="delete.php?id=<?= (int)$r['id_request'] ?>" 
@@ -283,7 +309,6 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </div>
 </div>
 <script>
-    // Открытие и закрытие всплывающего меню статуса
     document.addEventListener('click', (e) => {
         const toggleBtn = e.target.closest('.status-picker-btn');
         if (toggleBtn) {
@@ -314,7 +339,6 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
     });
 
-    // Плавное скрытие уведомления об изменении статуса
     setTimeout(() => {
         const alertBox = document.getElementById('status-alert');
         if (alertBox) {
@@ -323,7 +347,6 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
     }, 3000);
 
-    // Мгновенная фильтрация по вкладкам и строке поиска без перезагрузки страницы
     const searchInput = document.getElementById('liveSearchInput');
     const clearBtn = document.getElementById('clearSearchBtn');
     const tabsContainer = document.getElementById('statusFilterTabs');
@@ -338,10 +361,10 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         let activeTab = new URLSearchParams(window.location.search).get('status') || '';
 
-        const matchTab = (rowStatus) => {
-            if (activeTab === 'unprocessed') return rowStatus === 'Новая';
-            if (activeTab === 'processed') return rowStatus === 'В работе' || rowStatus === 'Подключено' || rowStatus === 'Отменена';
-            if (activeTab === 'confirmed') return false;
+        const matchTab = (rowStatus, isProcessed, canceledBy) => {
+            if (activeTab === 'unprocessed') return rowStatus === 'Новая' || (rowStatus === 'Отменена' && isProcessed === '0');
+            if (activeTab === 'processed') return rowStatus === 'В работе' || rowStatus === 'Подключено' || (rowStatus === 'Отменена' && isProcessed === '1' && canceledBy !== 'client');
+            if (activeTab === 'confirmed') return rowStatus === 'Отменена' && isProcessed === '1' && canceledBy === 'client';
             if (activeTab === 'history') return false;
             return true;
         };
@@ -352,13 +375,12 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             const rows = Array.from(tableBody.querySelectorAll('tr'));
             let visibleCount = 0;
-
             let lastVisibleRow = null;
 
             rows.forEach(row => {
                 row.classList.remove('is-last-visible');
                 const textMatch = row.textContent.toLowerCase().includes(query);
-                const tabMatch = matchTab(row.dataset.status || '');
+                const tabMatch = matchTab(row.dataset.status || '', row.dataset.processed || '0', row.dataset.canceledBy || '');
                 const isVisible = textMatch && tabMatch;
                 row.classList.toggle('d-none', !isVisible);
                 if (isVisible) {
@@ -407,7 +429,7 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         applyAllFilters();
     }
-        // Копирование адреса подключения в буфер обмена
+
     document.addEventListener('click', (e) => {
         const copyBtn = e.target.closest('.copy-address-btn');
         if (!copyBtn) return;

@@ -1,5 +1,4 @@
 <?php
-session_start();
 require 'db.php';
 
 if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') !== 'client') {
@@ -22,10 +21,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_request_id']) 
     $cancel_id = (int)$_POST['cancel_request_id'];
     $client_id = (int)$client_record['id_client'];
 
-    $stmt_del = $pdo->prepare("DELETE FROM requests WHERE id_request = ? AND id_client = ? AND status = 'Новая'");
-    $stmt_del->execute([$cancel_id, $client_id]);
+    $stmt_cancel = $pdo->prepare("UPDATE requests SET status = 'Отменена', canceled_by = 'client' WHERE id_request = ? AND id_client = ? AND status = 'Новая'");
+    $stmt_cancel->execute([$cancel_id, $client_id]);
 
-    if ($stmt_del->rowCount() > 0) {
+    if ($stmt_cancel->rowCount() > 0) {
+        $actor_name = $_SESSION['fio'] ?? ($client_record['fio'] ?? 'Клиент');
+        $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, 'client', ?)");
+        $stmt_log->execute([$cancel_id, $actor_name, 'Статус изменён: «Новая» → «Отменена» (отменено клиентом)']);
+
         $_SESSION['flash_canceled'] = true;
         header('Location: client_requests.php');
         exit;
@@ -178,7 +181,7 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                     <?php if (!empty($_SESSION['flash_canceled'])): ?>
                     <?php unset($_SESSION['flash_canceled']); ?>
                     <div id="cancel-alert" class="alert alert-success rounded-3 mb-3 py-2 small" style="transition: opacity 0.4s ease;">
-                        Заявка успешно отменена и удалена из списка.
+                        Заявка успешно отменена.
                     </div>
                     <script>
                         setTimeout(() => {
@@ -231,7 +234,7 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                                             <td class="small text-muted"><?= htmlspecialchars($req['comment'] ?: '—') ?></td>
                                             <td class="text-end">
                                                 <?php if ($req['status'] === 'Новая'): ?>
-                                                    <form method="POST" class="d-inline" onsubmit="return confirm('Отменить и удалить заявку #<?= (int)$req['id_request'] ?>?');">
+                                                    <form method="POST" class="d-inline" onsubmit="return confirm('Вы действительно хотите отменить заявку №<?= (int)$req['id_request'] ?>?');">
                                                         <input type="hidden" name="cancel_request_id" value="<?= (int)$req['id_request'] ?>">
                                                         <button type="submit" class="btn btn-outline-danger btn-sm rounded-3">
                                                             Отменить

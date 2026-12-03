@@ -25,13 +25,26 @@ $role_label = $role_names[$role] ?? 'Сотрудник';
         
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto ms-lg-3">
-                <?php if ($is_logged_in && $role === 'admin'): ?>
-                    <!-- Меню только для администратора -->
+                <?php if ($is_logged_in && $role === 'engineer'): ?>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $current_page === 'guide.php' ? 'active' : '' ?>" href="guide.php">Инструкция</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $current_page === 'index.php' ? 'active' : '' ?>" href="index.php">Заявки</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $current_page === 'logs.php' ? 'active' : '' ?>" href="logs.php">Журнал изменений</a>
+                    </li>
+                <?php elseif ($is_logged_in && $role === 'admin'): ?>
+                    <!-- Меню для администратора -->
                     <li class="nav-item">
                         <a class="nav-link <?= $current_page === 'index.php' ? 'active' : '' ?>" href="index.php">Заявки</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link <?= $current_page === 'clients.php' ? 'active' : '' ?>" href="clients.php">Клиенты</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $current_page === 'logs.php' ? 'active' : '' ?>" href="logs.php">Журнал изменений</a>
                     </li>
                 <?php elseif (!$is_logged_in || $role === 'client'): ?>
                     <!-- Якорные ссылки для гостей и клиентов на разделы главной страницы -->
