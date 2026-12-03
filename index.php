@@ -8,27 +8,47 @@ if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') === 'client') 
 
 $role = $_SESSION['role'] ?? 'engineer';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['review_connected_id'], $_POST['review_action']) && $role === 'admin') {
-    $review_id = (int)$_POST['review_connected_id'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['review_request_id'], $_POST['review_action']) && $role === 'admin') {
+    $review_id = (int)$_POST['review_request_id'];
     $review_action = $_POST['review_action'];
 
     if ($review_id > 0 && in_array($review_action, ['accept', 'reject'], true)) {
-        $actor_name = $_SESSION['fio'] ?? 'Администратор';
-        if ($review_action === 'accept') {
-            $upd = $pdo->prepare("UPDATE requests SET status = 'Принята', confirmed_at = NOW() WHERE id_request = ? AND status = 'Подключено'");
-            $upd->execute([$review_id]);
-            if ($upd->rowCount() > 0) {
-                $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, ?, ?)");
-                $stmt_log->execute([$review_id, $actor_name, $role, "Подключение принято администратором: «Подключено» -> «Принята»"]);
-                $_SESSION['flash_status'] = "Заявка №{$review_id} принята («Принята») и перенесена в «Подтверждённые».";
-            }
-        } else {
-            $upd = $pdo->prepare("UPDATE requests SET status = 'Не принята' WHERE id_request = ? AND status = 'Подключено'");
-            $upd->execute([$review_id]);
-            if ($upd->rowCount() > 0) {
-                $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, ?, ?)");
-                $stmt_log->execute([$review_id, $actor_name, $role, "Подключение отклонено администратором: «Подключено» -> «Не принята» (возврат инженеру)"]);
-                $_SESSION['flash_status'] = "Заявка №{$review_id} отклонена («Не принята») и возвращена инженеру на доработку.";
+        $curr_stmt = $pdo->prepare("SELECT status, is_processed FROM requests WHERE id_request = ? AND is_archived = 0 LIMIT 1");
+        $curr_stmt->execute([$review_id]);
+        $curr_row = $curr_stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($curr_row) {
+            $actor_name = $_SESSION['fio'] ?? 'Администратор';
+            $curr_status = $curr_row['status'];
+
+            if ($curr_status === 'Подключено') {
+                if ($review_action === 'accept') {
+                    $upd = $pdo->prepare("UPDATE requests SET status = 'Принята', is_processed = 1, confirmed_at = NOW() WHERE id_request = ?");
+                    $upd->execute([$review_id]);
+                    $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, ?, ?)");
+                    $stmt_log->execute([$review_id, $actor_name, $role, "Подключение принято администратором: «Подключено» -> «Принята»"]);
+                    $_SESSION['flash_status'] = "Заявка №{$review_id} принята («Принята») и перенесена в «Подтверждённые».";
+                } else {
+                    $upd = $pdo->prepare("UPDATE requests SET status = 'Не принята', is_processed = 0 WHERE id_request = ?");
+                    $upd->execute([$review_id]);
+                    $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, ?, ?)");
+                    $stmt_log->execute([$review_id, $actor_name, $role, "Подключение отклонено администратором: «Подключено» -> «Не принята» (возврат инженеру)"]);
+                    $_SESSION['flash_status'] = "Заявка №{$review_id} отклонена («Не принята») и возвращена инженеру.";
+                }
+            } elseif ($curr_status === 'Отменена' && (int)$curr_row['is_processed'] === 0) {
+                if ($review_action === 'accept') {
+                    $upd = $pdo->prepare("UPDATE requests SET is_processed = 1, confirmed_at = NOW() WHERE id_request = ?");
+                    $upd->execute([$review_id]);
+                    $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, ?, ?)");
+                    $stmt_log->execute([$review_id, $actor_name, $role, "Отмена заявки подтверждена администратором"]);
+                    $_SESSION['flash_status'] = "Отмена заявки №{$review_id} подтверждена и перенесена в «Подтверждённые».";
+                } else {
+                    $upd = $pdo->prepare("UPDATE requests SET status = 'В работе', is_processed = 1 WHERE id_request = ?");
+                    $upd->execute([$review_id]);
+                    $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, ?, ?)");
+                    $stmt_log->execute([$review_id, $actor_name, $role, "Отмена заявки отклонена администратором: «Отменена» -> «В работе»"]);
+                    $_SESSION['flash_status'] = "Отмена заявки №{$review_id} отклонена — заявка возвращена в работу.";
+                }
             }
         }
     }
@@ -39,23 +59,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['review_connected_id']
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_id'], $_POST['new_status'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['archive_request_id']) && $role === 'admin') {
+    $archive_id = (int)$_POST['archive_request_id'];
+
+    if ($archive_id > 0) {
+        $upd = $pdo->prepare("
+            UPDATE requests
+            SET is_archived = 1
+            WHERE id_request = ?
+              AND is_archived = 0
+              AND (status = 'Принята' OR (status = 'Отменена' AND is_processed = 1))
+        ");
+        $upd->execute([$archive_id]);
+
+        if ($upd->rowCount() > 0) {
+            $actor_name = $_SESSION['fio'] ?? 'Администратор';
+            $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, 'admin', ?)");
+            $stmt_log->execute([$archive_id, $actor_name, "Заявка перенесена в архив (историю заявок)"]);
+
+            $_SESSION['flash_status'] = "Заявка №{$archive_id} перенесена в «Историю заявок».";
+        }
+    }
+
+    $return_tab = trim($_POST['return_tab'] ?? '');
+    $redirect_query = $return_tab !== '' ? '?status=' . urlencode($return_tab) : '';
+    header('Location: ' . BASE_URL . '/admin/requests' . $redirect_query);
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_id'], $_POST['new_status']) && $role === 'engineer') {
     $quick_id = (int)$_POST['quick_id'];
     $new_status = trim($_POST['new_status']);
-    $allowed_statuses = ($role === 'admin')
-        ? ['Новая', 'В работе', 'Подключено', 'Отменена']
-        : ['Новая', 'В работе', 'Подключено'];
+    $allowed_statuses = ['В работе', 'Подключено', 'Отменена'];
 
     if ($quick_id > 0 && in_array($new_status, $allowed_statuses, true)) {
-        $curr_stmt = $pdo->prepare("SELECT status FROM requests WHERE id_request = ? LIMIT 1");
+        $curr_stmt = $pdo->prepare("SELECT status FROM requests WHERE id_request = ? AND is_archived = 0 LIMIT 1");
         $curr_stmt->execute([$quick_id]);
         $old_status = $curr_stmt->fetchColumn();
 
         if ($old_status !== false && $old_status !== $new_status) {
-            $upd = $pdo->prepare("UPDATE requests SET status = ?, is_processed = 1 WHERE id_request = ?");
-            $upd->execute([$new_status, $quick_id]);
+            $is_proc = ($new_status === 'Отменена') ? 0 : 1;
+            $upd = $pdo->prepare("UPDATE requests SET status = ?, is_processed = ? WHERE id_request = ?");
+            $upd->execute([$new_status, $is_proc, $quick_id]);
 
-            $actor_name = $_SESSION['fio'] ?? 'Сотрудник';
+            $actor_name = $_SESSION['fio'] ?? 'Инженер';
             $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, ?, ?)");
             $stmt_log->execute([$quick_id, $actor_name, $role, "Статус изменён: «{$old_status}» -> «{$new_status}»"]);
 
@@ -65,13 +112,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_id'], $_POST['n
 
     $return_tab = trim($_POST['return_tab'] ?? '');
     $redirect_query = $return_tab !== '' ? '?status=' . urlencode($return_tab) : '';
-    $requests_route = ($role === 'admin') ? '/admin/requests' : '/engineer/requests';
-    header('Location: ' . BASE_URL . $requests_route . $redirect_query);
+    header('Location: ' . BASE_URL . '/engineer/requests' . $redirect_query);
     exit;
 }
 
 $search = trim($_GET['search'] ?? '');
-$allowed_tabs = ['unprocessed', 'processed', 'confirmed', 'history'];
+$allowed_tabs = ($role === 'admin')
+    ? ['unprocessed', 'processed', 'pending', 'confirmed', 'history']
+    : ['unprocessed', 'processed', 'confirmed', 'history'];
 $status_filter = trim($_GET['status'] ?? 'processed');
 if (!in_array($status_filter, $allowed_tabs, true)) {
     $status_filter = 'processed';
@@ -80,14 +128,12 @@ if (!in_array($status_filter, $allowed_tabs, true)) {
 $counts_stmt = $pdo->query("
     SELECT
         SUM(CASE WHEN is_archived = 0 AND status IN ('Новая', 'Не принята') THEN 1 ELSE 0 END) AS unprocessed_cnt,
-        SUM(CASE WHEN is_archived = 0 AND status IN ('В работе', 'Подключено', 'Отменена') THEN 1 ELSE 0 END) AS processed_cnt,
-        SUM(CASE WHEN is_archived = 0 AND status = 'Принята' AND (confirmed_at IS NULL OR confirmed_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) THEN 1 ELSE 0 END) AS confirmed_cnt
+        SUM(CASE WHEN is_archived = 0 AND (status = 'Подключено' OR (status = 'Отменена' AND is_processed = 0)) THEN 1 ELSE 0 END) AS pending_cnt
     FROM requests
 ");
 $counts_row = $counts_stmt->fetch(PDO::FETCH_ASSOC);
 $unprocessed_total = (int)($counts_row['unprocessed_cnt'] ?? 0);
-$processed_total   = (int)($counts_row['processed_cnt'] ?? 0);
-$confirmed_total   = (int)($counts_row['confirmed_cnt'] ?? 0);
+$pending_total     = (int)($counts_row['pending_cnt'] ?? 0);
 
 $sql = "SELECT r.id_request, r.date_create, r.desired_date, r.comment, r.status, r.is_processed, r.confirmed_at, r.is_archived,
                c.id_client, c.fio AS client_fio, c.address, c.phone, c.email,
@@ -152,8 +198,11 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     $tabs = [
                         'unprocessed' => ['label' => 'Необработанные', 'count' => $unprocessed_total],
                         'processed'   => ['label' => 'Обработанные',   'count' => null],
-                        'confirmed'   => ['label' => 'Подтверждённые', 'count' => null],
                     ];
+                    if ($role === 'admin') {
+                        $tabs['pending'] = ['label' => 'Ждут подтверждения', 'count' => $pending_total];
+                    }
+                    $tabs['confirmed'] = ['label' => 'Подтверждённые', 'count' => null];
                 ?>
                 <?php foreach ($tabs as $val => $info): ?>
                     <?php $is_active = ($status_filter === $val); ?>
@@ -197,51 +246,46 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <p class="p-4 text-center text-muted mb-0">Заявки по заданным условиям не найдены.</p>
             <?php else: ?>
                 <div class="table-responsive" style="overflow: visible;">
-                    <table class="table align-middle mb-0" style="font-size: 0.92rem;">
+                    <table class="table align-middle mb-0 requests-fixed-table" style="font-size: 0.92rem;">
+                        <colgroup>
+                            <col style="width: 54px;">
+                            <col style="width: 27%;">
+                            <col style="width: 24%;">
+                            <col style="width: 17%;">
+                            <col style="width: 105px;">
+                            <col style="width: 235px;">
+                        </colgroup>
                         <thead>
                             <tr>
-                                <th class="px-2 ps-3" style="width: 48px;">№</th>
-                                <th class="px-2">Клиент и комментарий</th>
-                                <th class="px-2">Адрес и контакты</th>
-                                <th class="px-2">Тариф</th>
-                                <th class="px-2">Дата</th>
-                                <th class="px-2 pe-3 <?= $role === 'admin' ? '' : 'text-end' ?>">Статус</th>
-                                <?php if ($role === 'admin'): ?>
-                                    <th class="px-2 pe-3 text-end">Действия</th>
-                                <?php endif; ?>
+                                <th class="px-2 ps-3 text-center">№</th>
+                                <th class="px-2 text-center">Клиент и комментарий</th>
+                                <th class="px-2 text-center">Адрес и контакты</th>
+                                <th class="px-2 text-center">Тариф</th>
+                                <th class="px-2 text-center">Дата</th>
+                                <th class="px-2 pe-3 text-center">Действия</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php foreach ($requests as $r): ?>
                                 <?php
-                                    $is_archived               = ((int)$r['is_archived'] === 1);
-                                    $is_admin_review_connected = (!$is_archived && $role === 'admin' && $r['status'] === 'Подключено');
-                                    $is_final_confirmed        = ($r['status'] === 'Принята');
-                                    $is_take_to_work           = (!$is_archived && $role === 'engineer' && in_array($r['status'], ['Новая', 'Не принята'], true));
-                                    $is_unprocessed            = (!$is_archived && in_array($r['status'], ['Новая', 'Не принята'], true));
-                                    $is_expired_confirmed      = (!empty($r['confirmed_at']) && strtotime($r['confirmed_at']) < strtotime('-7 days'));
+                                    $is_archived          = ((int)$r['is_archived'] === 1);
+                                    $is_pending_review    = (!$is_archived && ($r['status'] === 'Подключено' || ($r['status'] === 'Отменена' && (int)$r['is_processed'] === 0)));
+                                    $is_admin_review_item = ($role === 'admin' && $is_pending_review);
+                                    $is_final_confirmed   = ($r['status'] === 'Принята' || ($r['status'] === 'Отменена' && (int)$r['is_processed'] === 1));
+                                    $is_take_to_work      = (!$is_archived && $role === 'engineer' && in_array($r['status'], ['Новая', 'Не принята'], true));
+                                    $is_unprocessed       = (!$is_archived && in_array($r['status'], ['Новая', 'Не принята'], true));
+                                    $is_expired_confirmed = (!empty($r['confirmed_at']) && strtotime($r['confirmed_at']) < strtotime('-7 days'));
 
                                     $available_transitions = [];
-                                    if (!$is_archived && !$is_take_to_work) {
-                                        if ($role === 'engineer') {
-                                            if ($r['status'] === 'В работе') {
-                                                $available_transitions = ['Подключено'];
-                                            } elseif ($r['status'] === 'Подключено') {
-                                                $available_transitions = ['В работе'];
-                                            }
-                                        } elseif ($role === 'admin') {
-                                            if ($r['status'] === 'В работе') {
-                                                $available_transitions = ['Отменена'];
-                                            } elseif ($r['status'] === 'Отменена') {
-                                                $available_transitions = ['В работе'];
-                                            }
-                                        }
+                                    if (!$is_archived && !$is_take_to_work && $role === 'engineer' && $r['status'] === 'В работе') {
+                                        $available_transitions = ['Подключено', 'Отменена'];
                                     }
                                 ?>
                                 <tr data-status="<?= htmlspecialchars($r['status']) ?>"
+                                    data-processed="<?= (int)$r['is_processed'] ?>"
                                     data-expired="<?= $is_expired_confirmed ? '1' : '0' ?>"
                                     data-archived="<?= $is_archived ? '1' : '0' ?>"
-                                    class="<?= ($is_unprocessed || $is_admin_review_connected) ? 'row-new-request' : '' ?>">
+                                    class="<?= ($is_unprocessed || $is_admin_review_item) ? 'row-new-request' : '' ?>">
                                     <td class="fw-bold px-2 ps-3">#<?= (int)$r['id_request'] ?></td>
                                     <td class="px-2" style="white-space: normal;">
                                         <div>
@@ -290,7 +334,7 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <td class="px-2 text-nowrap">
                                         <span class="row-hover-item"><?= date('d.m.Y', strtotime($r['desired_date'])) ?></span>
                                     </td>
-                                    <td class="px-2 pe-3 text-nowrap <?= $role === 'admin' ? '' : 'text-end' ?>">
+                                    <td class="px-2 pe-3 text-nowrap text-center">
                                         <?php if ($is_take_to_work): ?>
                                             <form method="POST" class="m-0 d-inline status-change-form">
                                                 <input type="hidden" name="quick_id" value="<?= (int)$r['id_request'] ?>">
@@ -301,38 +345,38 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                     <span class="hover-text">Взять в работу</span>
                                                 </button>
                                             </form>
-                                        <?php elseif ($is_admin_review_connected): ?>
-                                            <div class="position-relative d-inline-block status-picker">
+                                        <?php elseif ($is_admin_review_item): ?>
+                                            <form method="POST" class="m-0 d-inline-flex align-items-center justify-content-center gap-2 status-change-form dual-review-form">
+                                                <input type="hidden" name="review_request_id" value="<?= (int)$r['id_request'] ?>">
+                                                <input type="hidden" name="review_action" value="" class="js-review-action-input">
+                                                <input type="hidden" name="return_tab" value="<?= htmlspecialchars($status_filter) ?>">
+
                                                 <button type="button"
-                                                        class="btn status-badge-btn dropdown-toggle status-picker-btn"
-                                                        title="Проверить и подтвердить или отклонить подключение">
-                                                    Подключено
+                                                        class="btn action-pill-btn action-pill-accept js-dual-action-btn"
+                                                        data-action="accept"
+                                                        title="Подтвердить заявку">
+                                                    <span class="default-text">Подтвердить</span>
+                                                    <span class="hover-text">Подтвердить?</span>
+                                                    <span class="armed-icon">
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                                        </svg>
+                                                    </span>
                                                 </button>
-                                                <ul class="dropdown-menu dropdown-menu-end status-dropdown-menu">
-                                                    <li>
-                                                        <form method="POST" class="m-0 status-change-form">
-                                                            <input type="hidden" name="review_connected_id" value="<?= (int)$r['id_request'] ?>">
-                                                            <input type="hidden" name="review_action" value="accept">
-                                                            <input type="hidden" name="return_tab" value="<?= htmlspecialchars($status_filter) ?>">
-                                                            <button type="submit" class="dropdown-item status-dropdown-item">
-                                                                <span>Принять</span>
-                                                            </button>
-                                                        </form>
-                                                    </li>
-                                                    <li>
-                                                        <form method="POST" class="m-0 status-change-form">
-                                                            <input type="hidden" name="review_connected_id" value="<?= (int)$r['id_request'] ?>">
-                                                            <input type="hidden" name="review_action" value="reject">
-                                                            <input type="hidden" name="return_tab" value="<?= htmlspecialchars($status_filter) ?>">
-                                                            <button type="submit" class="dropdown-item status-dropdown-item text-danger">
-                                                                <span>Отклонить</span>
-                                                            </button>
-                                                        </form>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        <?php elseif ($is_final_confirmed): ?>
-                                            <span class="badge bg-secondary"><?= htmlspecialchars($r['status']) ?></span>
+
+                                                <button type="button"
+                                                        class="btn action-pill-btn action-pill-reject js-dual-action-btn"
+                                                        data-action="reject"
+                                                        title="Отклонить заявку">
+                                                    <span class="default-text">Отклонить</span>
+                                                    <span class="hover-text">Отклонить?</span>
+                                                    <span class="armed-icon">
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                                        </svg>
+                                                    </span>
+                                                </button>
+                                            </form>
                                         <?php elseif (!empty($available_transitions)): ?>
                                             <div class="position-relative d-inline-block status-picker">
                                                 <button type="button"
@@ -355,22 +399,27 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                     <?php endforeach; ?>
                                                 </ul>
                                             </div>
+                                        <?php elseif ($role === 'admin' && $is_final_confirmed && !$is_archived): ?>
+                                            <form method="POST" class="m-0 d-inline-flex align-items-center justify-content-center status-change-form dual-review-form">
+                                                <input type="hidden" name="archive_request_id" value="<?= (int)$r['id_request'] ?>">
+                                                <input type="hidden" name="return_tab" value="<?= htmlspecialchars($status_filter) ?>">
+
+                                                <button type="button"
+                                                        class="btn action-pill-btn action-pill-archive js-dual-action-btn"
+                                                        title="Перенести заявку в историю заявок">
+                                                    <span class="default-text">Архивировать</span>
+                                                    <span class="hover-text">Архивировать?</span>
+                                                    <span class="armed-icon">
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                                        </svg>
+                                                    </span>
+                                                </button>
+                                            </form>
                                         <?php else: ?>
                                             <span class="badge bg-secondary"><?= htmlspecialchars($r['status']) ?></span>
                                         <?php endif; ?>
                                     </td>
-                                    <?php if ($role === 'admin'): ?>
-                                        <td class="px-2 pe-3 text-end text-nowrap">
-                                            <?php if (!$is_archived): ?>
-                                                <a href="<?= BASE_URL ?>/delete.php?id=<?= (int)$r['id_request'] ?>" 
-                                                   class="btn btn-sm btn-outline-secondary px-2 archive-request-link"
-                                                   title="Перенести заявку №<?= (int)$r['id_request'] ?> в архив"
-                                                   onclick="return confirm('Перенести заявку №<?= (int)$r['id_request'] ?> в архив (историю заявок)?');">
-                                                    Архивировать
-                                                </a>
-                                            <?php endif; ?>
-                                        </td>
-                                    <?php endif; ?>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -411,6 +460,34 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
     });
 
+    document.addEventListener('click', (e) => {
+        const actionBtn = e.target.closest('.js-dual-action-btn');
+        if (actionBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const form = actionBtn.closest('.dual-review-form');
+            if (actionBtn.classList.contains('is-armed')) {
+                const actionInput = form.querySelector('.js-review-action-input');
+                if (actionInput) {
+                    actionInput.value = actionBtn.dataset.action || '';
+                }
+                form.submit();
+                return;
+            }
+
+            document.querySelectorAll('.js-dual-action-btn.is-armed').forEach(btn => {
+                btn.classList.remove('is-armed');
+            });
+            actionBtn.classList.add('is-armed');
+            return;
+        }
+
+        document.querySelectorAll('.js-dual-action-btn.is-armed').forEach(btn => {
+            btn.classList.remove('is-armed');
+        });
+    });
+
     setTimeout(() => {
         const alertBox = document.getElementById('status-alert');
         if (alertBox) {
@@ -428,21 +505,31 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
         const table = tableBody.closest('table');
         const tfoot = document.createElement('tfoot');
         tfoot.className = 'd-none';
-        tfoot.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-muted border-0">Заявки по заданным условиям не найдены.</td></tr>';
+        tfoot.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-muted border-0">Заявки по заданным условиям не найдены.</td></tr>';
         table.appendChild(tfoot);
 
-        const allowedTabs = ['unprocessed', 'processed', 'confirmed', 'history'];
+        const isAdminRole = <?= $role === 'admin' ? 'true' : 'false' ?>;
+        const allowedTabs = isAdminRole
+            ? ['unprocessed', 'processed', 'pending', 'confirmed', 'history']
+            : ['unprocessed', 'processed', 'confirmed', 'history'];
         const urlTab = new URLSearchParams(window.location.search).get('status');
         let activeTab = allowedTabs.includes(urlTab) ? urlTab : 'processed';
 
-        const matchTab = (rowStatus, isExpired, isArchived) => {
+        const matchTab = (rowStatus, isProcessed, isExpired, isArchived) => {
             if (isArchived === '1') {
                 return activeTab === 'history';
             }
+            const isPendingItem = rowStatus === 'Подключено' || (rowStatus === 'Отменена' && isProcessed === '0');
+            const isConfirmedItem = rowStatus === 'Принята' || (rowStatus === 'Отменена' && isProcessed === '1');
+
             if (activeTab === 'unprocessed') return rowStatus === 'Новая' || rowStatus === 'Не принята';
-            if (activeTab === 'processed') return rowStatus === 'В работе' || rowStatus === 'Подключено' || rowStatus === 'Отменена';
-            if (activeTab === 'confirmed') return rowStatus === 'Принята' && isExpired !== '1';
-            if (activeTab === 'history') return rowStatus === 'Принята' && isExpired === '1';
+            if (activeTab === 'processed') {
+                if (isAdminRole) return rowStatus === 'В работе';
+                return rowStatus === 'В работе' || isPendingItem;
+            }
+            if (activeTab === 'pending') return isPendingItem;
+            if (activeTab === 'confirmed') return isConfirmedItem && isExpired !== '1';
+            if (activeTab === 'history') return isConfirmedItem && isExpired === '1';
             return true;
         };
 
@@ -459,6 +546,7 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 const textMatch = row.textContent.toLowerCase().includes(query);
                 const tabMatch = matchTab(
                     row.dataset.status || '',
+                    row.dataset.processed || '0',
                     row.dataset.expired || '0',
                     row.dataset.archived || '0'
                 );

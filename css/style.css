@@ -1253,3 +1253,103 @@ textarea.form-control {
     background-color: #dc2626;
     color: #ffffff;
 }
+
+.requests-fixed-table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.requests-fixed-table td {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+.action-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 31px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    background-color: #ffffff;
+    transition: all 0.15s ease;
+    cursor: pointer;
+}
+
+.action-pill-btn .hover-text,
+.action-pill-btn .armed-icon {
+    display: none;
+}
+
+.action-pill-btn:not(.is-armed):hover .default-text {
+    display: none;
+}
+
+.action-pill-btn:not(.is-armed):hover .hover-text {
+    display: inline;
+}
+
+.action-pill-btn.is-armed .default-text,
+.action-pill-btn.is-armed .hover-text {
+    display: none;
+}
+
+.action-pill-btn.is-armed .armed-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.action-pill-accept {
+    min-width: 108px;
+    color: #407dd8;
+    border: 1.5px solid #407dd8;
+}
+
+.action-pill-accept:hover,
+.action-pill-accept.is-armed {
+    background-color: #407dd8;
+    color: #ffffff;
+    border-color: #407dd8;
+}
+
+.action-pill-reject {
+    min-width: 96px;
+    color: #dc2626;
+    border: 1.5px solid #dc2626;
+}
+
+.action-pill-reject:hover,
+.action-pill-reject.is-armed {
+    background-color: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+}
+
+.action-pill-archive {
+    min-width: 124px;
+    color: #475569;
+    border: 1.5px solid #cbd5e1;
+}
+
+.action-pill-archive:hover,
+.action-pill-archive.is-armed {
+    background-color: #407dd8;
+    color: #ffffff;
+    border-color: #407dd8;
+}
+
+.action-pill-archive {
+    min-width: 124px;
+    color: #407dd8;
+    border: 1.5px solid #407dd8;
+}
+
+.action-pill-archive:hover,
+.action-pill-archive.is-armed {
+    background-color: #407dd8;
+    color: #ffffff;
+    border-color: #407dd8;
+}
