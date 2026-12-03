@@ -1208,3 +1208,48 @@ textarea.form-control {
     background-color: #eaf2fd;
     border-color: #bfdbfe;
 }
+
+.take-work-btn {
+    min-width: 132px;
+}
+
+.take-work-confirm {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 3px 6px 3px 10px;
+}
+
+.btn-confirm-yes,
+.btn-confirm-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-confirm-yes {
+    background-color: #dcfce7;
+    color: #16a34a;
+}
+
+.btn-confirm-yes:hover {
+    background-color: #16a34a;
+    color: #ffffff;
+}
+
+.btn-confirm-no {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.btn-confirm-no:hover {
+    background-color: #dc2626;
+    color: #ffffff;
+}

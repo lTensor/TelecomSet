@@ -17,24 +17,6 @@ $stmt = $pdo->prepare("SELECT * FROM clients WHERE id_user = ? LIMIT 1");
 $stmt->execute([$user_id]);
 $client_record = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_request_id']) && $client_record) {
-    $cancel_id = (int)$_POST['cancel_request_id'];
-    $client_id = (int)$client_record['id_client'];
-
-    $stmt_cancel = $pdo->prepare("UPDATE requests SET status = 'Отменена', canceled_by = 'client' WHERE id_request = ? AND id_client = ? AND status = 'Новая'");
-    $stmt_cancel->execute([$cancel_id, $client_id]);
-
-    if ($stmt_cancel->rowCount() > 0) {
-        $actor_name = $_SESSION['fio'] ?? ($client_record['fio'] ?? 'Клиент');
-        $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, 'client', ?)");
-        $stmt_log->execute([$cancel_id, $actor_name, 'Статус изменён: «Новая» → «Отменена» (отменено клиентом)']);
-
-        $_SESSION['flash_canceled'] = true;
-        header('Location: ' . BASE_URL . '/client/requests');
-        exit;
-    }
-}
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_contacts') {
     $phone = trim($_POST['phone'] ?? '');
     $email = trim($_POST['email'] ?? '');
@@ -178,22 +160,6 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                     <span class="badge bg-primary">Всего заявок: <?= count($requests) ?></span>
                 </div>
                                 <div class="card-body p-4 d-flex flex-column justify-content-center flex-grow-1">
-                    <?php if (!empty($_SESSION['flash_canceled'])): ?>
-                    <?php unset($_SESSION['flash_canceled']); ?>
-                    <div id="cancel-alert" class="alert alert-success rounded-3 mb-3 py-2 small" style="transition: opacity 0.4s ease;">
-                        Заявка успешно отменена.
-                    </div>
-                    <script>
-                        setTimeout(() => {
-                            const alertBox = document.getElementById('cancel-alert');
-                            if (alertBox) {
-                                alertBox.style.opacity = '0';
-                                setTimeout(() => alertBox.remove(), 400);
-                            }
-                        }, 3000);
-                    </script>
-                <?php endif; ?>
-
                     <?php if (empty($requests)): ?>
                         <div class="text-center py-4">
                             <h5 class="fw-bold mb-2" style="color: #0f172a;">У вас пока нет активных заявок</h5>
@@ -212,14 +178,12 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                                         <th>Желаемая дата</th>
                                         <th>Статус</th>
                                         <th>Комментарий</th>
-                                        <th class="text-end">Действие</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php foreach ($requests as $req): ?>
                                         <?php
                                             $badge = 'bg-primary';
-                                            if ($req['status'] === 'В работе') $badge = 'bg-warning';
                                             if ($req['status'] === 'В работе' || $req['status'] === 'Не принята') $badge = 'bg-warning text-dark';
                                             if ($req['status'] === 'Подключено' || $req['status'] === 'Принята') $badge = 'bg-success';
                                             if ($req['status'] === 'Отменена') $badge = 'bg-secondary';
@@ -233,18 +197,6 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                                             <td><?= date('d.m.Y', strtotime($req['desired_date'])) ?></td>
                                             <td><span class="badge <?= $badge ?>"><?= htmlspecialchars($req['status']) ?></span></td>
                                             <td class="small text-muted"><?= htmlspecialchars($req['comment'] ?: '—') ?></td>
-                                            <td class="text-end">
-                                                <?php if ($req['status'] === 'Новая'): ?>
-                                                    <form method="POST" class="d-inline" onsubmit="return confirm('Вы действительно хотите отменить заявку №<?= (int)$req['id_request'] ?>?');">
-                                                        <input type="hidden" name="cancel_request_id" value="<?= (int)$req['id_request'] ?>">
-                                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-3">
-                                                            Отменить
-                                                        </button>
-                                                    </form>
-                                                <?php else: ?>
-                                                    <span class="text-muted small">—</span>
-                                                <?php endif; ?>
-                                            </td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>

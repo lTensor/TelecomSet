@@ -8,28 +8,6 @@ if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') === 'client') 
 
 $role = $_SESSION['role'] ?? 'engineer';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_client_cancel_id'])) {
-    $confirm_id = (int)$_POST['confirm_client_cancel_id'];
-    if ($confirm_id > 0) {
-        $upd = $pdo->prepare("UPDATE requests SET is_processed = 1, confirmed_at = NOW() WHERE id_request = ? AND status = 'Отменена' AND canceled_by = 'client' AND is_processed = 0");
-        $upd->execute([$confirm_id]);
-
-        if ($upd->rowCount() > 0) {
-            $actor_name = $_SESSION['fio'] ?? 'Сотрудник';
-            $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, ?, ?)");
-            $stmt_log->execute([$confirm_id, $actor_name, $role, "Отмена заявки клиентом подтверждена специалистом"]);
-
-            $_SESSION['flash_status'] = "Отмена заявки №{$confirm_id} подтверждена и перенесена в «Подтверждённые».";
-        }
-    }
-
-    $return_tab = trim($_POST['return_tab'] ?? '');
-    $redirect_query = $return_tab !== '' ? '?status=' . urlencode($return_tab) : '';
-    $requests_route = ($role === 'admin') ? '/admin/requests' : '/engineer/requests';
-    header('Location: ' . BASE_URL . $requests_route . $redirect_query);
-    exit;
-}
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['review_connected_id'], $_POST['review_action']) && $role === 'admin') {
     $review_id = (int)$_POST['review_connected_id'];
     $review_action = $_POST['review_action'];
@@ -64,7 +42,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['review_connected_id']
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_id'], $_POST['new_status'])) {
     $quick_id = (int)$_POST['quick_id'];
     $new_status = trim($_POST['new_status']);
-    $allowed_statuses = ['Новая', 'В работе', 'Подключено', 'Отменена'];
+    $allowed_statuses = ($role === 'admin')
+        ? ['Новая', 'В работе', 'Подключено', 'Отменена']
+        : ['Новая', 'В работе', 'Подключено'];
 
     if ($quick_id > 0 && in_array($new_status, $allowed_statuses, true)) {
         $curr_stmt = $pdo->prepare("SELECT status FROM requests WHERE id_request = ? LIMIT 1");
@@ -72,9 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_id'], $_POST['n
         $old_status = $curr_stmt->fetchColumn();
 
         if ($old_status !== false && $old_status !== $new_status) {
-            $canceled_by = ($new_status === 'Отменена') ? 'staff' : null;
-            $upd = $pdo->prepare("UPDATE requests SET status = ?, is_processed = 1, canceled_by = ? WHERE id_request = ?");
-            $upd->execute([$new_status, $canceled_by, $quick_id]);
+            $upd = $pdo->prepare("UPDATE requests SET status = ?, is_processed = 1 WHERE id_request = ?");
+            $upd->execute([$new_status, $quick_id]);
 
             $actor_name = $_SESSION['fio'] ?? 'Сотрудник';
             $stmt_log = $pdo->prepare("INSERT INTO request_logs (id_request, actor_name, actor_role, action_text) VALUES (?, ?, ?, ?)");
@@ -100,9 +79,9 @@ if (!in_array($status_filter, $allowed_tabs, true)) {
 
 $counts_stmt = $pdo->query("
     SELECT
-        SUM(CASE WHEN status = 'Новая' OR (status = 'Отменена' AND is_processed = 0) THEN 1 ELSE 0 END) AS unprocessed_cnt,
-        SUM(CASE WHEN status IN ('В работе', 'Подключено', 'Не принята') OR (status = 'Отменена' AND is_processed = 1 AND (canceled_by IS NULL OR canceled_by = 'staff')) THEN 1 ELSE 0 END) AS processed_cnt,
-        SUM(CASE WHEN (status = 'Принята' OR (status = 'Отменена' AND canceled_by = 'client' AND is_processed = 1)) AND (confirmed_at IS NULL OR confirmed_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) THEN 1 ELSE 0 END) AS confirmed_cnt
+        SUM(CASE WHEN is_archived = 0 AND status IN ('Новая', 'Не принята') THEN 1 ELSE 0 END) AS unprocessed_cnt,
+        SUM(CASE WHEN is_archived = 0 AND status IN ('В работе', 'Подключено', 'Отменена') THEN 1 ELSE 0 END) AS processed_cnt,
+        SUM(CASE WHEN is_archived = 0 AND status = 'Принята' AND (confirmed_at IS NULL OR confirmed_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)) THEN 1 ELSE 0 END) AS confirmed_cnt
     FROM requests
 ");
 $counts_row = $counts_stmt->fetch(PDO::FETCH_ASSOC);
@@ -110,7 +89,7 @@ $unprocessed_total = (int)($counts_row['unprocessed_cnt'] ?? 0);
 $processed_total   = (int)($counts_row['processed_cnt'] ?? 0);
 $confirmed_total   = (int)($counts_row['confirmed_cnt'] ?? 0);
 
-$sql = "SELECT r.id_request, r.date_create, r.desired_date, r.comment, r.status, r.is_processed, r.canceled_by, r.confirmed_at,
+$sql = "SELECT r.id_request, r.date_create, r.desired_date, r.comment, r.status, r.is_processed, r.confirmed_at, r.is_archived,
                c.id_client, c.fio AS client_fio, c.address, c.phone, c.email,
                t.title AS tariff_title, t.speed, t.price
         FROM requests r
@@ -129,10 +108,9 @@ if ($search !== '') {
 
 $sql .= " ORDER BY CASE
             WHEN r.status = 'Новая' THEN 1
-            WHEN r.status = 'Отменена' AND r.canceled_by = 'client' AND r.is_processed = 0 THEN 2
+            WHEN r.status = 'Не принята' THEN 2
             WHEN r.status = 'В работе' THEN 3
             WHEN r.status = 'Подключено' THEN 4
-            WHEN r.status = 'Отменена' AND r.canceled_by = 'client' THEN 6
             ELSE 5
           END ASC, r.desired_date ASC, r.id_request DESC";
 
@@ -236,30 +214,34 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <tbody>
                             <?php foreach ($requests as $r): ?>
                                 <?php
-                                    $is_client_cancel_unconfirmed = ($r['status'] === 'Отменена' && $r['canceled_by'] === 'client' && (int)$r['is_processed'] === 0);
-                                    $is_client_cancel_confirmed   = ($r['status'] === 'Отменена' && $r['canceled_by'] === 'client' && (int)$r['is_processed'] === 1);
-                                    $is_admin_review_connected    = ($role === 'admin' && $r['status'] === 'Подключено');
-                                    $is_engineer_rejected         = ($role === 'engineer' && $r['status'] === 'Не принята');
-                                    $is_final_confirmed           = ($r['status'] === 'Принята' || $is_client_cancel_confirmed);
-                                    $is_unprocessed               = ($r['status'] === 'Новая' || $is_client_cancel_unconfirmed);
-                                    $is_expired_confirmed         = (!empty($r['confirmed_at']) && strtotime($r['confirmed_at']) < strtotime('-7 days'));
+                                    $is_archived               = ((int)$r['is_archived'] === 1);
+                                    $is_admin_review_connected = (!$is_archived && $role === 'admin' && $r['status'] === 'Подключено');
+                                    $is_final_confirmed        = ($r['status'] === 'Принята');
+                                    $is_take_to_work           = (!$is_archived && $role === 'engineer' && in_array($r['status'], ['Новая', 'Не принята'], true));
+                                    $is_unprocessed            = (!$is_archived && in_array($r['status'], ['Новая', 'Не принята'], true));
+                                    $is_expired_confirmed      = (!empty($r['confirmed_at']) && strtotime($r['confirmed_at']) < strtotime('-7 days'));
 
                                     $available_transitions = [];
-                                    if ($r['status'] === 'Новая') {
-                                        $available_transitions = ['В работе'];
-                                    } elseif ($r['status'] === 'В работе') {
-                                        $available_transitions = ['Подключено', 'Отменена'];
-                                    } elseif ($r['status'] === 'Не принята' && $role !== 'admin') {
-                                        $available_transitions = ['В работе'];
-                                    } elseif (($r['status'] === 'Подключено' && $role !== 'admin') || ($r['status'] === 'Отменена' && !$is_client_cancel_confirmed)) {
-                                        $available_transitions = ['В работе'];
+                                    if (!$is_archived && !$is_take_to_work) {
+                                        if ($role === 'engineer') {
+                                            if ($r['status'] === 'В работе') {
+                                                $available_transitions = ['Подключено'];
+                                            } elseif ($r['status'] === 'Подключено') {
+                                                $available_transitions = ['В работе'];
+                                            }
+                                        } elseif ($role === 'admin') {
+                                            if ($r['status'] === 'В работе') {
+                                                $available_transitions = ['Отменена'];
+                                            } elseif ($r['status'] === 'Отменена') {
+                                                $available_transitions = ['В работе'];
+                                            }
+                                        }
                                     }
                                 ?>
                                 <tr data-status="<?= htmlspecialchars($r['status']) ?>"
-                                    data-processed="<?= (int)$r['is_processed'] ?>"
-                                    data-canceled-by="<?= htmlspecialchars($r['canceled_by'] ?? '') ?>"
                                     data-expired="<?= $is_expired_confirmed ? '1' : '0' ?>"
-                                    class="<?= ($is_unprocessed || $is_admin_review_connected || $is_engineer_rejected) ? 'row-new-request' : '' ?>">
+                                    data-archived="<?= $is_archived ? '1' : '0' ?>"
+                                    class="<?= ($is_unprocessed || $is_admin_review_connected) ? 'row-new-request' : '' ?>">
                                     <td class="fw-bold px-2 ps-3">#<?= (int)$r['id_request'] ?></td>
                                     <td class="px-2" style="white-space: normal;">
                                         <div>
@@ -309,13 +291,14 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <span class="row-hover-item"><?= date('d.m.Y', strtotime($r['desired_date'])) ?></span>
                                     </td>
                                     <td class="px-2 pe-3 text-nowrap <?= $role === 'admin' ? '' : 'text-end' ?>">
-                                        <?php if ($is_client_cancel_unconfirmed): ?>
+                                        <?php if ($is_take_to_work): ?>
                                             <form method="POST" class="m-0 d-inline status-change-form">
-                                                <input type="hidden" name="confirm_client_cancel_id" value="<?= (int)$r['id_request'] ?>">
+                                                <input type="hidden" name="quick_id" value="<?= (int)$r['id_request'] ?>">
+                                                <input type="hidden" name="new_status" value="В работе">
                                                 <input type="hidden" name="return_tab" value="<?= htmlspecialchars($status_filter) ?>">
-                                                <button type="submit" class="btn status-badge-btn confirm-cancel-btn" title="Подтвердить отмену заявки клиентом">
-                                                    <span class="default-text">Отменена</span>
-                                                    <span class="hover-text">Подтвердить</span>
+                                                <button type="submit" class="btn status-badge-btn confirm-cancel-btn take-work-btn" title="Взять заявку в работу">
+                                                    <span class="default-text"><?= htmlspecialchars($r['status']) ?></span>
+                                                    <span class="hover-text">Взять в работу</span>
                                                 </button>
                                             </form>
                                         <?php elseif ($is_admin_review_connected): ?>
@@ -377,19 +360,13 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <?php endif; ?>
                                     </td>
                                     <?php if ($role === 'admin'): ?>
-                                        <td class="px-2 pe-3 text-end">
-                                            <?php if (!$is_final_confirmed): ?>
+                                        <td class="px-2 pe-3 text-end text-nowrap">
+                                            <?php if (!$is_archived): ?>
                                                 <a href="<?= BASE_URL ?>/delete.php?id=<?= (int)$r['id_request'] ?>" 
-                                                   class="btn-delete-icon"
-                                                   title="Удалить заявку №<?= (int)$r['id_request'] ?>"
-                                                   aria-label="Удалить заявку №<?= (int)$r['id_request'] ?>"
-                                                   onclick="return confirm('Удалить заявку №<?= (int)$r['id_request'] ?>?');">
-                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                        <polyline points="3 6 5 6 21 6"></polyline>
-                                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                                        <line x1="10" y1="11" x2="10" y2="17"></line>
-                                                        <line x1="14" y1="11" x2="14" y2="17"></line>
-                                                    </svg>
+                                                   class="btn btn-sm btn-outline-secondary px-2 archive-request-link"
+                                                   title="Перенести заявку №<?= (int)$r['id_request'] ?> в архив"
+                                                   onclick="return confirm('Перенести заявку №<?= (int)$r['id_request'] ?> в архив (историю заявок)?');">
+                                                    Архивировать
                                                 </a>
                                             <?php endif; ?>
                                         </td>
@@ -458,14 +435,17 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
         const urlTab = new URLSearchParams(window.location.search).get('status');
         let activeTab = allowedTabs.includes(urlTab) ? urlTab : 'processed';
 
-        const matchTab = (rowStatus, isProcessed, canceledBy, isExpired) => {
-            const isConfirmedItem = rowStatus === 'Принята' || (rowStatus === 'Отменена' && isProcessed === '1' && canceledBy === 'client');
-            if (activeTab === 'unprocessed') return rowStatus === 'Новая' || (rowStatus === 'Отменена' && isProcessed === '0');
-            if (activeTab === 'processed') return rowStatus === 'В работе' || rowStatus === 'Подключено' || rowStatus === 'Не принята' || (rowStatus === 'Отменена' && isProcessed === '1' && canceledBy !== 'client');
-            if (activeTab === 'confirmed') return isConfirmedItem && isExpired !== '1';
-            if (activeTab === 'history') return isConfirmedItem && isExpired === '1';
+        const matchTab = (rowStatus, isExpired, isArchived) => {
+            if (isArchived === '1') {
+                return activeTab === 'history';
+            }
+            if (activeTab === 'unprocessed') return rowStatus === 'Новая' || rowStatus === 'Не принята';
+            if (activeTab === 'processed') return rowStatus === 'В работе' || rowStatus === 'Подключено' || rowStatus === 'Отменена';
+            if (activeTab === 'confirmed') return rowStatus === 'Принята' && isExpired !== '1';
+            if (activeTab === 'history') return rowStatus === 'Принята' && isExpired === '1';
             return true;
         };
+
         const applyAllFilters = () => {
             const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
             if (clearBtn) clearBtn.classList.toggle('d-none', query === '');
@@ -479,11 +459,11 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 const textMatch = row.textContent.toLowerCase().includes(query);
                 const tabMatch = matchTab(
                     row.dataset.status || '',
-                    row.dataset.processed || '0',
-                    row.dataset.canceledBy || '',
-                    row.dataset.expired || '0'
+                    row.dataset.expired || '0',
+                    row.dataset.archived || '0'
                 );
                 const isVisible = textMatch && tabMatch;
+
                 row.classList.toggle('d-none', !isVisible);
                 if (isVisible) {
                     visibleCount++;
@@ -513,6 +493,11 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 window.history.replaceState({}, '', newUrl);
                 document.querySelectorAll('.status-change-form input[name="return_tab"]').forEach(inp => {
                     inp.value = activeTab;
+                });
+                document.querySelectorAll('.archive-request-link').forEach(link => {
+                    const baseHref = link.getAttribute('href').split('?')[0];
+                    const idParam = new URLSearchParams(link.search).get('id');
+                    link.setAttribute('href', `${baseHref}?id=${encodeURIComponent(idParam)}&status=${encodeURIComponent(activeTab)}`);
                 });
 
                 applyAllFilters();
