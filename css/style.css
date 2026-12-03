@@ -801,23 +801,6 @@ textarea.form-control {
     font-weight: 600 !important;
 }
 
-/* Эффект наведения на имя и телефон клиента */
-.client-cell-link {
-    display: inline-block;
-    text-decoration: none;
-    color: inherit;
-    transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.client-cell-link:hover {
-    transform: translateY(-2px);
-}
-
-.client-cell-link:hover .client-name,
-.client-cell-link:hover .client-phone {
-    color: #407dd8 !important;
-}
-
 /* Кнопка быстрого копирования адреса в буфер обмена */
 .copy-address-btn {
     border: none;
@@ -1167,4 +1150,20 @@ textarea.form-control {
 
 .cal-day.empty {
     cursor: default;
+}
+
+.row-hover-item {
+    display: inline-block;
+    cursor: default;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.row-hover-item:hover {
+    transform: translateY(-1.5px);
+    color: #407dd8 !important;
+}
+
+.row-hover-item:hover .text-dark,
+.row-hover-item:hover .text-muted {
+    color: #407dd8 !important;
 }

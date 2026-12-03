@@ -83,10 +83,8 @@ $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <td class="px-2 ps-3 text-nowrap text-muted">
                                         <?= date('d.m.Y H:i', strtotime($log['created_at'])) ?>
                                     </td>
-                                    <td class="px-2 fw-bold">
-                                        <a href="edit.php?id=<?= (int)$log['id_request'] ?>" class="text-decoration-none">
-                                            #<?= (int)$log['id_request'] ?>
-                                        </a>
+                                    <td class="px-2 fw-bold text-dark">
+                                        #<?= (int)$log['id_request'] ?>
                                     </td>
                                     <td class="px-2">
                                         <?= htmlspecialchars($log['client_fio'] ?? 'Клиент удалён') ?>

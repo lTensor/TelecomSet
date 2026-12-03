@@ -8,7 +8,6 @@ if (!isset($_SESSION['id_employee']) || ($_SESSION['role'] ?? '') === 'client') 
 
 $role = $_SESSION['role'] ?? 'engineer';
 
-// 1. Подтверждение инженером отмены заявки клиентом (перенос из «Необработанных» в «Обработанные»)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_client_cancel_id'])) {
     $confirm_id = (int)$_POST['confirm_client_cancel_id'];
     if ($confirm_id > 0) {
@@ -30,7 +29,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_client_cancel
     exit;
 }
 
-// 2. Быстрая смена статуса заявки в 1 клик + запись в журнал изменений
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_id'], $_POST['new_status'])) {
     $quick_id = (int)$_POST['quick_id'];
     $new_status = trim($_POST['new_status']);
@@ -195,8 +193,8 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <thead>
                             <tr>
                                 <th class="px-2 ps-3" style="width: 48px;">№</th>
-                                <th class="px-2">Клиент и контакты</th>
-                                <th class="px-2">Адрес подключения</th>
+                                <th class="px-2">Клиент и комментарий</th>
+                                <th class="px-2">Адрес и контакты</th>
                                 <th class="px-2">Тариф</th>
                                 <th class="px-2">Дата</th>
                                 <th class="px-2 pe-3 <?= $role === 'admin' ? '' : 'text-end' ?>">Статус</th>
@@ -227,15 +225,17 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     class="<?= $is_unprocessed ? 'row-new-request' : '' ?>">
                                     <td class="fw-bold px-2 ps-3">#<?= (int)$r['id_request'] ?></td>
                                     <td class="px-2" style="white-space: normal;">
-                                        <a href="edit.php?id=<?= (int)$r['id_request'] ?>"
-                                           class="client-cell-link"
-                                           title="Открыть карточку заявки №<?= (int)$r['id_request'] ?>">
-                                            <div class="fw-bold text-dark client-name"><?= htmlspecialchars($r['client_fio']) ?></div>
-                                            <div class="small text-muted client-phone"><?= htmlspecialchars($r['phone']) ?></div>
-                                        </a>
+                                        <div>
+                                            <span class="fw-bold text-dark row-hover-item"><?= htmlspecialchars($r['client_fio']) ?></span>
+                                        </div>
+                                        <?php if (!empty($r['comment'])): ?>
+                                            <div class="mt-1">
+                                                <span class="small text-dark row-hover-item">Комментарий: <?= htmlspecialchars($r['comment']) ?></span>
+                                            </div>
+                                        <?php endif; ?>
                                     </td>
                                     <td class="px-2" style="white-space: normal;">
-                                        <div class="d-flex align-items-center gap-1 flex-wrap">
+                                        <div class="d-inline-flex align-items-center gap-1">
                                             <span><?= htmlspecialchars($r['address']) ?></span>
                                             <button type="button"
                                                     class="copy-address-btn"
@@ -248,15 +248,29 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 <span class="copy-label d-none">Скопировано</span>
                                             </button>
                                         </div>
-                                        <?php if (!empty($r['comment'])): ?>
-                                            <div class="small mt-1" style="color: #407dd8;">Комментарий: <?= htmlspecialchars($r['comment']) ?></div>
-                                        <?php endif; ?>
+                                        <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+                                            <span class="small text-muted"><?= htmlspecialchars($r['phone']) ?></span>
+                                            <button type="button"
+                                                    class="copy-address-btn"
+                                                    data-copy="<?= htmlspecialchars($r['phone']) ?>"
+                                                    title="Скопировать телефон">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                                </svg>
+                                                <span class="copy-label d-none">Скопировано</span>
+                                            </button>
+                                        </div>
                                     </td>
-                                                                        <td class="px-2 text-nowrap">
-                                        <div class="fw-semibold text-dark"><?= htmlspecialchars($r['tariff_title']) ?></div>
-                                        <div class="small text-muted"><?= (int)$r['speed'] ?> Мбит/с • <?= number_format($r['price'], 0, '', ' ') ?> ₽</div>
+                                    <td class="px-2 text-nowrap">
+                                        <div class="row-hover-item">
+                                            <div class="fw-semibold text-dark"><?= htmlspecialchars($r['tariff_title']) ?></div>
+                                            <div class="small text-muted"><?= (int)$r['speed'] ?> Мбит/с • <?= number_format($r['price'], 0, '', ' ') ?> ₽</div>
+                                        </div>
                                     </td>
-                                    <td class="px-2 text-nowrap"><?= date('d.m.Y', strtotime($r['desired_date'])) ?></td>
+                                    <td class="px-2 text-nowrap">
+                                        <span class="row-hover-item"><?= date('d.m.Y', strtotime($r['desired_date'])) ?></span>
+                                    </td>
                                     <td class="px-2 pe-3 text-nowrap <?= $role === 'admin' ? '' : 'text-end' ?>">
                                         <?php if ($is_client_cancel_unconfirmed): ?>
                                             <form method="POST" class="m-0 d-inline status-change-form">
@@ -264,7 +278,7 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 <input type="hidden" name="return_tab" value="<?= htmlspecialchars($status_filter) ?>">
                                                 <button type="submit" class="btn status-badge-btn confirm-cancel-btn" title="Подтвердить отмену заявки клиентом">
                                                     <span class="default-text">Отменена</span>
-                                                    <span class="hover-text">Подтвердить?</span>
+                                                    <span class="hover-text">Подтвердить</span>
                                                 </button>
                                             </form>
                                         <?php elseif ($is_client_cancel_confirmed): ?>
