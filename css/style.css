@@ -26,6 +26,7 @@ body.bg-light {
 }
 
 p,
+.font-comfortaa,
 .guide-text,
 .guide-content ul,
 .guide-content .small.text-muted {
@@ -1166,4 +1167,44 @@ textarea.form-control {
 .row-hover-item:hover .text-dark,
 .row-hover-item:hover .text-muted {
     color: #407dd8 !important;
+}
+
+.btn-delete-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: #94a3b8;
+    border: 1px solid transparent;
+    background-color: transparent;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.btn-delete-icon:hover {
+    color: #dc2626;
+    background-color: #fef2f2;
+    border-color: #fecaca;
+}
+
+.btn-edit-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: #94a3b8;
+    border: 1px solid transparent;
+    background-color: transparent;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.btn-edit-icon:hover {
+    color: #407dd8;
+    background-color: #eaf2fd;
+    border-color: #bfdbfe;
 }

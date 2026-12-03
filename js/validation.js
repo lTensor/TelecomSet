@@ -62,4 +62,12 @@ document.addEventListener('DOMContentLoaded', () => {
             e.target.value = e.target.value.replace(/[^a-zA-Z0-9@._+-]/g, '');
         });
     });
+
+    // 5. Только латиница, цифры, точка, дефис и подчёркивание в полях логина
+    const loginInputs = document.querySelectorAll('input[name="login"], input[name="reg_login"]');
+    loginInputs.forEach(input => {
+        input.addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^a-zA-Z0-9_.-]/g, '');
+        });
+    });
 });

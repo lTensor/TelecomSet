@@ -2,7 +2,10 @@
 require 'db.php';
 
 if (isset($_SESSION['id_employee'])) {
-    header('Location: ' . BASE_URL . ($_SESSION['role'] === 'client' ? '/client' : '/engineer/requests'));
+    $target = '/engineer/requests';
+    if ($_SESSION['role'] === 'client') $target = '/client';
+    elseif ($_SESSION['role'] === 'admin') $target = '/admin/requests';
+    header('Location: ' . BASE_URL . $target);
     exit;
 }
 
@@ -30,7 +33,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['fio'] = $user['fio'];
                 $_SESSION['role'] = $user['role'];
 
-                header('Location: ' . BASE_URL . ($user['role'] === 'client' ? '/client' : '/engineer/requests'));
+                $target = '/engineer/requests';
+                if ($user['role'] === 'client') $target = '/client';
+                elseif ($user['role'] === 'admin') $target = '/admin/requests';
+                header('Location: ' . BASE_URL . $target);
                 exit;
             }
 
@@ -44,6 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($fio === '' || $login === '' || $password === '') {
             $error = 'Заполните все поля для регистрации.';
+        } elseif (!preg_match('/^[a-zA-Z0-9_.-]{3,30}$/', $login)) {
+            $error = 'Логин должен содержать только латинские буквы, цифры, точку, дефис или подчёркивание (от 3 до 30 символов).';
         } else {
             $stmt = $pdo->prepare("SELECT id_employee FROM employees WHERE login = ? LIMIT 1");
             $stmt->execute([$login]);
@@ -62,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -132,7 +141,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="regLogin">Придумайте логин</label>
-                                <input type="text" id="regLogin" name="reg_login" class="form-control" placeholder="Латинские буквы или цифры" required>
+                                <input type="text" id="regLogin" name="reg_login" class="form-control"
+                                       placeholder="Только латиница и цифры"
+                                       pattern="[a-zA-Z0-9_.-]{3,30}"
+                                       title="Только латинские буквы, цифры, точка, дефис или _ (от 3 до 30 символов)"
+                                       required>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="regPassword">Придумайте пароль</label>

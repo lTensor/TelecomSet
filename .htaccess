@@ -13,10 +13,13 @@ RewriteRule ^client/?$ client_portal.php [L,QSA]
 RewriteRule ^client/requests/?$ client_requests.php [L,QSA]
 RewriteRule ^client/order/?$ client_order.php [L,QSA]
 
+# Маршруты инженера
 RewriteRule ^engineer/requests/?$ index.php [L,QSA]
 RewriteRule ^engineer/logs/?$ logs.php [L,QSA]
 RewriteRule ^engineer/guide/?$ guide.php [L,QSA]
-RewriteRule ^admin/clients/?$ clients.php [L,QSA]
-RewriteRule ^admin/tariffs/?$ tariffs.php [L,QSA]
 
+# Маршруты администратора
+RewriteRule ^admin/requests/?$ index.php [L,QSA]
+RewriteRule ^admin/logs/?$ logs.php [L,QSA]
+RewriteRule ^admin/tariffs/?$ tariffs.php [L,QSA]
 RewriteRule ^$ client_portal.php [L,QSA]

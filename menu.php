@@ -13,9 +13,17 @@ $role_names = [
 ];
 $role_label = $role_names[$role] ?? 'Сотрудник';
 ?>
+<?php
+$brand_url = '/client';
+if ($is_logged_in && $role === 'admin') {
+    $brand_url = '/admin/requests';
+} elseif ($is_logged_in && $role === 'engineer') {
+    $brand_url = '/engineer/requests';
+}
+?>
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="<?= BASE_URL . (($is_logged_in && $role !== 'client') ? '/engineer/requests' : '/client') ?>">
+        <a class="navbar-brand fw-bold" href="<?= BASE_URL . $brand_url ?>">
             ТелекомСеть | Онлайн-сервис
         </a>
         
@@ -37,13 +45,13 @@ $role_label = $role_names[$role] ?? 'Сотрудник';
                     </li>
                 <?php elseif ($is_logged_in && $role === 'admin'): ?>
                     <li class="nav-item">
-                        <a class="nav-link <?= $current_page === 'index.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/engineer/requests">Заявки</a>
+                        <a class="nav-link <?= $current_page === 'tariffs.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/tariffs">Тарифы</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= $current_page === 'clients.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/clients">Клиенты</a>
+                        <a class="nav-link <?= $current_page === 'index.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/requests">Заявки</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= $current_page === 'logs.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/engineer/logs">Журнал изменений</a>
+                        <a class="nav-link <?= $current_page === 'logs.php' ? 'active' : '' ?>" href="<?= BASE_URL ?>/admin/logs">Журнал изменений</a>
                     </li>
                 <?php elseif (!$is_logged_in || $role === 'client'): ?>
                     <li class="nav-item">
@@ -53,8 +61,7 @@ $role_label = $role_names[$role] ?? 'Сотрудник';
                         <a class="nav-link" href="<?= BASE_URL ?>/client#contacts">Контакты</a>
                     </li>
                 <?php endif; ?>
-            </ul>
-            
+            </ul>            
             <div class="d-flex align-items-center">
                 <?php if (!$is_logged_in): ?>
                     <a href="<?= BASE_URL ?>/login" class="btn btn-outline-light btn-sm px-3">Войти / Регистрация</a>

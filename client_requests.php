@@ -220,7 +220,8 @@ $display_address = $client_record['address'] ?? 'Указывается при �
                                         <?php
                                             $badge = 'bg-primary';
                                             if ($req['status'] === 'В работе') $badge = 'bg-warning';
-                                            if ($req['status'] === 'Подключено') $badge = 'bg-success';
+                                            if ($req['status'] === 'В работе' || $req['status'] === 'Не принята') $badge = 'bg-warning text-dark';
+                                            if ($req['status'] === 'Подключено' || $req['status'] === 'Принята') $badge = 'bg-success';
                                             if ($req['status'] === 'Отменена') $badge = 'bg-secondary';
                                         ?>
                                         <tr>

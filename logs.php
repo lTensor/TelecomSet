@@ -93,9 +93,9 @@ $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <span class="fw-semibold text-dark"><?= htmlspecialchars($log['actor_name']) ?></span>
                                         <span class="badge bg-secondary ms-1"><?= $actor_role_label ?></span>
                                     </td>
-                                    <td class="px-2 pe-3">
-                                        <?= htmlspecialchars($log['action_text']) ?>
-                                    </td>
+                                  <td class="px-2 pe-3 font-comfortaa small">
+                                      <?= htmlspecialchars($log['action_text']) ?>
+                                  </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
