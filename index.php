@@ -61,7 +61,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['quick_id'], $_POST['n
 }
 
 $search = trim($_GET['search'] ?? '');
-$status_filter = trim($_GET['status'] ?? '');
+$allowed_tabs = ['unprocessed', 'processed', 'confirmed', 'history'];
+$status_filter = trim($_GET['status'] ?? 'processed');
+if (!in_array($status_filter, $allowed_tabs, true)) {
+    $status_filter = 'processed';
+}
 
 $counts_stmt = $pdo->query("
     SELECT
@@ -141,8 +145,8 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <?php
                     $tabs = [
                         'unprocessed' => ['label' => 'Необработанные', 'count' => $unprocessed_total],
-                        'processed'   => ['label' => 'Обработанные',   'count' => $processed_total],
-                        'confirmed'   => ['label' => 'Подтверждённые', 'count' => $confirmed_total],
+                        'processed'   => ['label' => 'Обработанные',   'count' => null],
+                        'confirmed'   => ['label' => 'Подтверждённые', 'count' => null],
                     ];
                 ?>
                 <?php foreach ($tabs as $val => $info): ?>
@@ -151,12 +155,13 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             data-tab="<?= $val ?>"
                             class="filter-tab-pill <?= $is_active ? 'active' : '' ?> d-inline-flex align-items-center gap-2 px-3 py-1">
                         <span><?= $info['label'] ?></span>
-                        <span class="badge bg-secondary rounded-pill" style="padding: 2px 8px !important;">
-                            <?= $info['count'] ?>
-                        </span>
+                        <?php if ($info['count'] !== null && $info['count'] > 0): ?>
+                            <span class="badge bg-secondary rounded-pill" style="padding: 2px 8px !important;">
+                                <?= $info['count'] ?>
+                            </span>
+                        <?php endif; ?>
                     </button>
                 <?php endforeach; ?>
-
                 <button type="button"
                         data-tab="history"
                         class="filter-tab-pill <?= $status_filter === 'history' ? 'active' : '' ?> d-inline-flex align-items-center gap-2 px-3 py-1 ms-md-auto">
@@ -359,7 +364,9 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
         tfoot.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-muted border-0">Заявки по заданным условиям не найдены.</td></tr>';
         table.appendChild(tfoot);
 
-        let activeTab = new URLSearchParams(window.location.search).get('status') || '';
+        const allowedTabs = ['unprocessed', 'processed', 'confirmed', 'history'];
+        const urlTab = new URLSearchParams(window.location.search).get('status');
+        let activeTab = allowedTabs.includes(urlTab) ? urlTab : 'processed';
 
         const matchTab = (rowStatus, isProcessed, canceledBy) => {
             if (activeTab === 'unprocessed') return rowStatus === 'Новая' || (rowStatus === 'Отменена' && isProcessed === '0');
@@ -399,13 +406,14 @@ $requests = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 if (!tabBtn) return;
 
                 const clickedTab = tabBtn.dataset.tab;
-                activeTab = (activeTab === clickedTab) ? '' : clickedTab;
+                if (activeTab === clickedTab) return;
+                activeTab = clickedTab;
 
                 tabsContainer.querySelectorAll('[data-tab]').forEach(btn => {
                     btn.classList.toggle('active', btn.dataset.tab === activeTab);
                 });
 
-                const newUrl = activeTab ? `index.php?status=${encodeURIComponent(activeTab)}` : 'index.php';
+                const newUrl = activeTab === 'processed' ? 'index.php' : `index.php?status=${encodeURIComponent(activeTab)}`;
                 window.history.replaceState({}, '', newUrl);
                 document.querySelectorAll('.status-change-form input[name="return_tab"]').forEach(inp => {
                     inp.value = activeTab;

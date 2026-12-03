@@ -795,6 +795,12 @@ textarea.form-control {
     color: #407dd8 !important;
 }
 
+.container .table tbody tr.row-new-request td,
+.container .table tbody tr.row-new-request td .small,
+.container .table tbody tr.row-new-request td span {
+    font-weight: 600 !important;
+}
+
 /* Эффект наведения на имя и телефон клиента */
 .client-cell-link {
     display: inline-block;
