@@ -435,7 +435,7 @@ $tariffs = $pdo->query("SELECT * FROM tariffs WHERE id_tariff IN (1, 2, 3) ORDER
 
     <div class="container mt-4">
         <div class="d-flex flex-wrap justify-content-center gap-4 small text-muted">
-            <span>© 2025 «ТелекомСеть»</span>
+            <span>© 2026 «ТелекомСеть»</span>
             <a href="#tariffs" class="text-muted text-decoration-none">Тарифные планы</a>
             <a href="#how-it-works" class="text-muted text-decoration-none">Этапы подключения</a>
             <a href="<?= BASE_URL ?>/client/order" class="text-muted text-decoration-none">Заявка на подключение</a>
